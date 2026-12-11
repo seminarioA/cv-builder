@@ -28,20 +28,15 @@ export type Editor = {
   set: <K extends keyof DatosCV>(k: K, v: DatosCV[K]) => void;
 };
 
-export function TextoGuardado({ estado }: { estado: EstadoGuardado }) {
-  if (!estado) return null;
+// Punto junto a las flechas de deshacer: parpadea lento mientras guarda y queda fijo al terminar.
+export function Pulso({ estado }: { estado: EstadoGuardado }) {
   const t = {
+    "": "Todo guardado",
     guardando: "Guardando…",
-    guardado: "Guardado",
-    error: "Sin guardar todavía. Queda en este navegador y se reintenta.",
+    guardado: "Todo guardado",
+    error: "Sin guardar todavía: queda en este navegador y se reintenta",
   }[estado];
-  return (
-    <span className={e.estado} role="status" data-estado={estado}>
-      <span key={estado} className={estado ? e.entraSuave : undefined}>
-        {t}
-      </span>
-    </span>
-  );
+  return <span className={e.pulso} role="status" data-estado={estado || "guardado"} aria-label={t} title={t} />;
 }
 
 export function mover<T>(lista: T[], i: number, d: number): T[] {

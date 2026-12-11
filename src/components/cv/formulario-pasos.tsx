@@ -12,7 +12,7 @@ import {
   EditorHabilidades,
   EditorPerfil,
   EditorPublicaciones,
-  TextoGuardado,
+  Pulso,
   type Editor,
 } from "./editores-cv";
 import { useBorrador } from "./borrador";
@@ -119,7 +119,7 @@ export function FormularioPasos({
           <button type="button" className="boton-texto" onClick={historial.rehacer} disabled={!historial.puedeRehacer} aria-label="Rehacer" title="Rehacer (⇧⌘Z)">
             <Flecha rehacer />
           </button>
-          <TextoGuardado estado={estado} />
+          <Pulso estado={estado} />
           <form action={salir}>
             <button type="submit" className="boton-texto">
               Salir

@@ -1149,3 +1149,30 @@
   white-space: nowrap;
   font-size: var(--t-s);
 }
+
+/* Pulso de guardado: azul parpadeando lento mientras guarda, verde fijo al terminar. */
+.pulso {
+  align-self: center;
+  flex: none;
+  width: 10px;
+  height: 10px;
+  margin-inline: 6px;
+  border-radius: 50%;
+  background: var(--exito);
+  transition: background-color 0.3s;
+}
+
+.pulso[data-estado="guardando"] {
+  background: var(--azul);
+  animation: pulso 1.8s ease-in-out infinite;
+}
+
+.pulso[data-estado="error"] {
+  background: var(--alerta);
+}
+
+@keyframes pulso {
+  50% {
+    opacity: 0.15;
+  }
+}

@@ -14,7 +14,7 @@ import {
   EditorPerfil,
   EditorPublicaciones,
   EditorTitulos,
-  TextoGuardado,
+  Pulso,
 } from "./editores-cv";
 import { armarDocx, nombreArchivo, PLANTILLAS, plantilla, type IdPlantilla } from "@/lib/cv/plantillas";
 import type { DatosCV } from "@/lib/cv/tipos";
@@ -159,6 +159,7 @@ export function ConstructorCV({
           </button>
         </div>
         <div className={e.acciones}>
+          {cuenta && <Pulso estado={estado} />}
           <button type="button" className="boton boton--secundario boton--chico" onClick={historial.deshacer} disabled={!historial.puedeDeshacer} aria-label="Deshacer" title="Deshacer (⌘Z)">
             <Flecha />
           </button>
@@ -193,7 +194,6 @@ export function ConstructorCV({
           <Link href="/mis-datos" className="boton boton--secundario boton--chico">
             Editar mis datos paso a paso
           </Link>
-              <TextoGuardado estado={estado} />
             </>
           ) : (
             <div className={e.cuota} role="status">
