@@ -1079,3 +1079,11 @@
   color: var(--tenue);
   font-size: var(--t-xs);
 }
+
+.token {
+  padding: 10px;
+  border: 1px solid var(--linea);
+  font-size: var(--t-xs);
+  word-break: break-all;
+  user-select: all;
+}

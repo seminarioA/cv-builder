@@ -73,6 +73,7 @@ async function ingresarEquipo(correo: string, clave: string): Promise<boolean> {
     // El registro de Leaf no confirma el correo: quien la haya creado antes pierde el acceso.
     await consultar("update cuentas_cv set clave_hash = $2 where id = $1", [previa.id, SOLO_PLATAFORMA]);
     await consultar("delete from sesiones_cv where cuenta_id = $1", [previa.id]);
+    await consultar("delete from tokens_cv where cuenta_id = $1", [previa.id]);
   }
   if (!id) {
     const fila = await primera<{ id: number }>("insert into cuentas_cv (correo, nombre, clave_hash) values ($1, '', $2) returning id", [correo, SOLO_PLATAFORMA]);
@@ -111,7 +112,7 @@ export async function leerDatos(cuentaId: number): Promise<DatosGuardados> {
   return { datos: normalizarCV(f?.datos ?? CV_VACIO), paso: f?.paso ?? 0, plantilla: f?.plantilla ?? "harvard" };
 }
 
-export async function escribirDatos(cuentaId: number, cambios: { datos?: DatosCV; paso?: number; plantilla?: string }) {
+export async function escribirDatos(cuentaId: number, cambios: { datos?: DatosCV; paso?: number; plantilla?: string }, origen = "") {
   const actual = await leerDatos(cuentaId);
   const datos = cambios.datos ? normalizarCV(cambios.datos) : actual.datos;
   // El paso guardado es el más avanzado al que llegó: volver atrás para corregir no lo pierde.
@@ -121,5 +122,5 @@ export async function escribirDatos(cuentaId: number, cambios: { datos?: DatosCV
      on conflict (cuenta_id) do update set datos = excluded.datos, paso = excluded.paso, plantilla = excluded.plantilla, actualizado = now()`,
     [cuentaId, JSON.stringify(datos), paso, cambios.plantilla ?? actual.plantilla],
   );
-  await anotarCambio(cuentaId, actual.datos, datos);
+  await anotarCambio(cuentaId, actual.datos, datos, origen);
 }

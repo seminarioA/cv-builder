@@ -23,6 +23,7 @@ import { pedirDescarga } from "./servidor";
 import { useBorrador } from "./borrador";
 import { useAutoguardado } from "./autoguardado";
 import { useHistorial } from "./historial";
+import { Consola } from "./consola";
 import { Flecha } from "./flechas";
 import { Historial } from "./versiones";
 import { MAXIMO_SIN_CUENTA } from "@/lib/cv/cuota";
@@ -250,6 +251,7 @@ export function ConstructorCV({
           <EditorPublicaciones {...editor} />
         </Seccion>
         <Historial cv={cv} conCuenta={!!cuenta} restaurar={setCv} />
+        {cuenta && <Consola />}
         <Seccion titulo="Títulos de las secciones">
           <EditorTitulos {...editor} />
         </Seccion>

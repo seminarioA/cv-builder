@@ -41,3 +41,12 @@ create table if not exists historial_cv (
   datos jsonb not null,
   creado timestamptz not null default now()
 );
+-- Tokens para usar Leaf desde la terminal. Solo se guarda la huella.
+create table if not exists tokens_cv (
+  id serial primary key,
+  cuenta_id integer not null references cuentas_cv(id) on delete cascade,
+  token_hash text not null unique,
+  creado timestamptz not null default now(),
+  usado timestamptz,
+  expira timestamptz not null
+);

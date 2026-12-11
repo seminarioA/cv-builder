@@ -6,9 +6,11 @@ import type { DatosCV } from "@/lib/cv/tipos";
 const insertar = (cuentaId: number, que: string, datos: DatosCV) =>
   consultar("insert into historial_cv (cuenta_id, que, datos) values ($1, $2, $3)", [cuentaId, que, JSON.stringify(datos)]);
 
-export async function anotarCambio(cuentaId: number, antes: DatosCV, despues: DatosCV) {
-  const que = queCambio(antes, despues);
-  if (!que) return;
+export async function anotarCambio(cuentaId: number, antes: DatosCV, despues: DatosCV, origen = "") {
+  const cambio = queCambio(antes, despues);
+  if (!cambio) return;
+  // Lo hecho desde la consola no se junta con lo escrito en el navegador.
+  const que = origen ? `${cambio} (${origen})` : cambio;
   const previo = await primera<{ id: number; que: string; creado: Date }>(
     "select id, que, creado from historial_cv where cuenta_id = $1 order by id desc limit 1",
     [cuentaId],
