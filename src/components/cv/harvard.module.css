@@ -198,3 +198,18 @@
     animation: none;
   }
 }
+
+/* Enlaces de la vista previa: se ven como el resto del texto y se pueden abrir. */
+.enlace,
+.enlaceSutil {
+  cursor: pointer;
+}
+
+.enlaceSutil {
+  color: inherit;
+  text-decoration: none;
+}
+
+.enlaceSutil:hover {
+  text-decoration: underline;
+}

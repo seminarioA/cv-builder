@@ -9,7 +9,7 @@
 //    las líneas se cortan a mano y cada una se ajusta con word-spacing.
 //  - Una sola hoja: se mide cada párrafo; los que no caben enteros (como en Word) quedan
 //    fuera y se avisa. Los títulos se quedan con lo que les sigue.
-import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { createContext, Fragment, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { linkedinCorto, nombreCompleto, type DatosCV } from "@/lib/cv/tipos";
 import { empresaConRuc, fechasEducacion, fechasExperiencia, ubicacion } from "@/lib/cv/fechas";
 import { textoHabilidad } from "@/lib/cv/habilidades";
@@ -87,6 +87,19 @@ function BloqueVista({ clave, clase, children }: { clave: string; clase: string;
   );
 }
 
+// Solo se enlaza lo que empieza con http(s): nada de «javascript:» ni direcciones raras.
+const http = (u: string) => (/^https?:\/\//i.test(u.trim()) ? u.trim() : null);
+
+function Enlace({ href, clase, children }: { href: string | null; clase: string; children: ReactNode }) {
+  return href ? (
+    <a href={href} className={clase} {...(href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
+      {children}
+    </a>
+  ) : (
+    <span className={clase}>{children}</span>
+  );
+}
+
 function Justificado({ texto, ancho }: { texto: string; ancho: number }) {
   const familia = useContext(Fuente);
   if (!familia) return <div className={e.justificado}>{texto}</div>;
@@ -108,8 +121,27 @@ function bloques(cv: DatosCV): Bloque[] {
 
   const nombre = nombreCompleto(cv);
   if (nombre || cv.enlaceNombre.trim()) b.push({ clave: "nombre", clase: e.nombre, contenido: nombre });
-  const contacto = [cv.correo.trim(), cv.telefono.trim(), linkedinCorto(cv.enlaceNombre)].filter(Boolean);
-  if (contacto.length) b.push({ clave: "contacto", clase: e.contacto, contenido: contacto.join(" • ") });
+  const correo = cv.correo.trim();
+  const contacto: ReactNode[] = [
+    correo && <Enlace key="c" href={`mailto:${correo}`} clase={e.enlaceSutil}>{correo}</Enlace>,
+    cv.telefono.trim(),
+    linkedinCorto(cv.enlaceNombre) && (
+      <Enlace key="l" href={http(cv.enlaceNombre)} clase={e.enlaceSutil}>
+        {linkedinCorto(cv.enlaceNombre)}
+      </Enlace>
+    ),
+  ].filter(Boolean);
+  if (contacto.length)
+    b.push({
+      clave: "contacto",
+      clase: e.contacto,
+      contenido: contacto.map((x, i) => (
+        <Fragment key={i}>
+          {i > 0 && " • "}
+          {x}
+        </Fragment>
+      )),
+    });
 
   if (cv.perfil.trim()) {
     titulo("t-perfil", cv.titulos.perfil);
@@ -193,7 +225,7 @@ function bloques(cv: DatosCV): Bloque[] {
         contenido: (
           <>
             {x.titulo.trim() ? `${x.titulo.trim()} ` : ""}
-            {x.enlace.trim() && <span className={e.enlace}>{x.enlace.trim()}</span>}
+            {x.enlace.trim() && <Enlace href={http(x.enlace)} clase={e.enlace}>{x.enlace.trim()}</Enlace>}
           </>
         ),
       });
