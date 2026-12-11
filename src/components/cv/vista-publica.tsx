@@ -27,7 +27,7 @@ export function VistaPublica({ cv }: { cv: DatosCV }) {
         <Link href="/" className={e.marca} aria-label="Leaf, de Los Andes Labs">
           <MarcaLeaf />
         </Link>
-        <Link href="/" className="boton boton--chico">
+        <Link href="/crear" className="boton boton--chico">
           Crea tu CV con Leaf
         </Link>
       </header>

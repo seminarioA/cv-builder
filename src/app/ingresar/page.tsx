@@ -16,7 +16,7 @@ export default async function IngresarCV({ searchParams }: { searchParams: Promi
     <MarcoIngreso titulo="Ingresa a Leaf" bajada="Tus datos se guardan en tu cuenta y arman tu CV.">
       <FormularioIngresoCV siguiente={destino} />
       <p className="ingreso__sin-cuenta">
-        <Link href="/">Usar Leaf sin cuenta</Link>
+        <Link href="/crear">Usar Leaf sin cuenta</Link>
       </p>
     </MarcoIngreso>
   );
