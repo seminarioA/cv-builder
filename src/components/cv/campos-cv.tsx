@@ -232,6 +232,41 @@ export function IntervaloAños({
   );
 }
 
+const CODIGOS: [string, string][] = [
+  ["+51", "Perú"], ["+54", "Argentina"], ["+591", "Bolivia"], ["+55", "Brasil"], ["+56", "Chile"], ["+57", "Colombia"],
+  ["+506", "Costa Rica"], ["+593", "Ecuador"], ["+503", "El Salvador"], ["+502", "Guatemala"], ["+52", "México"],
+  ["+507", "Panamá"], ["+595", "Paraguay"], ["+598", "Uruguay"], ["+58", "Venezuela"], ["+1", "EE. UU. / Canadá"],
+  ["+34", "España"], ["+33", "Francia"], ["+49", "Alemania"], ["+39", "Italia"], ["+44", "Reino Unido"],
+];
+
+// Teléfono con código de país. Se guarda como se lee en el CV: «+51 958919335».
+export function Telefono({ valor, cambiar }: { valor: string; cambiar: (v: string) => void }) {
+  const m = /^(\+\d{1,3})(?:[\s-]+|$)(.*)$/.exec(valor);
+  const [elegido, setElegido] = useState(m?.[1] ?? "+51");
+  const codigo = m?.[1] ?? elegido;
+  const numero = m ? m[2] : valor;
+  const fijar = (c: string, n: string) => {
+    setElegido(c);
+    cambiar(n ? `${c} ${n}` : "");
+  };
+  return (
+    <div className={`campo ${e.campo}`}>
+      <Etiqueta>Teléfono</Etiqueta>
+      <div className={e.telefono}>
+        <select aria-label="Código de país" value={codigo} onChange={(ev) => fijar(ev.target.value, numero)}>
+          {!CODIGOS.some(([c]) => c === codigo) && <option>{codigo}</option>}
+          {CODIGOS.map(([c, pais]) => (
+            <option key={c} value={c}>
+              {c} {pais}
+            </option>
+          ))}
+        </select>
+        <input aria-label="Teléfono" type="tel" inputMode="tel" placeholder="999 999 999" value={numero} onChange={(ev) => fijar(codigo, ev.target.value)} />
+      </div>
+    </div>
+  );
+}
+
 const TODAS_TECNICAS = Object.values(HABILIDADES_TECNICAS).flat();
 
 // Una habilidad: nombre (de la lista o escrito), nivel y detalle.

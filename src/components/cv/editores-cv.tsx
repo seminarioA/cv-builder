@@ -2,7 +2,7 @@
 // Editores de cada parte de los datos del CV. Los usan el formulario por pasos (Mis datos)
 // y la barra lateral del CV builder, así ambos editan exactamente lo mismo.
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { FilaHabilidad, IntervaloAños, IntervaloMeses, Lugar } from "./campos-cv";
+import { Telefono, FilaHabilidad, IntervaloAños, IntervaloMeses, Lugar } from "./campos-cv";
 import { useAlMontar, useFlip, useQuitarAnimado } from "./animacion";
 import { esBlanda } from "@/lib/cv/habilidades";
 import { INSTITUCIONES, SIGLAS } from "@/lib/cv/instituciones";
@@ -288,10 +288,8 @@ export function EditorDatos({ cv, set }: Editor) {
         placeholder="https://www.linkedin.com/in/…"
         pista="Sale abreviado debajo de tu nombre, y tu nombre abre este enlace."
       />
-      <div className={e.dosCampos}>
-        <Campo etiqueta="Correo" tipo="email" valor={cv.correo} cambiar={(v) => set("correo", v)} />
-        <Campo etiqueta="Teléfono" tipo="tel" valor={cv.telefono} cambiar={(v) => set("telefono", v)} placeholder="+51 …" />
-      </div>
+      <Campo etiqueta="Correo" tipo="email" valor={cv.correo} cambiar={(v) => set("correo", v)} />
+      <Telefono valor={cv.telefono} cambiar={(v) => set("telefono", v)} />
     </>
   );
 }

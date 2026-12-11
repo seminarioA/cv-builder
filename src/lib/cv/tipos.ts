@@ -92,6 +92,12 @@ export function linkedinCorto(enlace: string): string {
   return `linkedin.com${ruta}`;
 }
 
+// Un celular peruano escrito sin código («958 919 335») sale con el +51.
+export function conCodigo(telefono: string): string {
+  const t = telefono.trim();
+  return /^9\d{8}$/.test(t.replace(/[\s-]/g, "")) ? `+51 ${t}` : t;
+}
+
 // «Alejandro Valentino Seminario Medina» → nombres «Alejandro Valentino», apellidos
 // «Seminario Medina». En español van dos apellidos al final; con dos palabras, una y una.
 export function dividirNombre(completo: string): { nombres: string; apellidos: string } {
@@ -162,7 +168,7 @@ export function normalizarCV(x: unknown): DatosCV {
     ...(texto(o.nombres) || texto(o.apellidos) ? { nombres: texto(o.nombres), apellidos: texto(o.apellidos) } : dividirNombre(texto(o.nombre))),
     enlaceNombre: texto(o.enlaceNombre),
     correo: texto(o.correo),
-    telefono: texto(o.telefono),
+    telefono: conCodigo(texto(o.telefono)),
     perfil: texto(o.perfil),
     educacion: lista(o.educacion, (e) => ({
       id: texto(e.id) || nuevoId(),

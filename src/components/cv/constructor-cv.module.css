@@ -976,3 +976,10 @@
   background: var(--acento-tinta);
   transform: translateX(20px);
 }
+
+/* Código de país y número en una fila. */
+.telefono {
+  display: grid;
+  grid-template-columns: minmax(0, 0.45fr) minmax(0, 1fr);
+  gap: 8px;
+}

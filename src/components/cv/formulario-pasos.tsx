@@ -142,7 +142,7 @@ export function FormularioPasos({
             Paso {paso + 1} de {PASOS.length}
           </p>
           <h1 id="titulo-paso" ref={titulo} tabIndex={-1}>
-            {paso === 0 ? `Hola, ${cuenta.nombre.split(" ")[0]}` : actual.titulo}
+            {paso === 0 ? [`Hola`, cuenta.nombre.split(" ")[0]].filter(Boolean).join(", ") : actual.titulo}
           </h1>
           <p className={e.bajadaPaso}>{actual.bajada}</p>
           {aviso && (

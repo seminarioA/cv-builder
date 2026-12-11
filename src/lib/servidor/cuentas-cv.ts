@@ -6,7 +6,7 @@ import { cache } from "react";
 import { cifrarClave, hashToken, nuevoToken, verificarClave } from "./claves";
 import { consultar, primera } from "./db";
 import { administrador } from "./plataforma";
-import { CV_VACIO, dividirNombre, normalizarCV, type DatosCV } from "@/lib/cv/tipos";
+import { CV_VACIO, normalizarCV, type DatosCV } from "@/lib/cv/tipos";
 
 const COOKIE = "lal_cv";
 const DURACION_DIAS = 30;
@@ -63,8 +63,9 @@ export async function ingresarCuenta(correo: string, clave: string): Promise<boo
 const SOLO_PLATAFORMA = "plataforma";
 
 async function ingresarEquipo(correo: string, clave: string): Promise<boolean> {
-  const nombre = await administrador(correo, clave);
-  if (nombre === null) return false;
+  // El nombre del usuario de la plataforma es el de un puesto («Administrador»), no el de la
+  // persona: la cuenta de Leaf queda sin nombre y cada quien escribe el suyo en su CV.
+  if (!(await administrador(correo, clave))) return false;
   const previa = await primera<{ id: number; clave_hash: string }>("select id, clave_hash from cuentas_cv where correo = $1", [correo]);
   let id = previa?.id;
   if (previa && previa.clave_hash !== SOLO_PLATAFORMA) {
@@ -73,9 +74,11 @@ async function ingresarEquipo(correo: string, clave: string): Promise<boolean> {
     await consultar("delete from sesiones_cv where cuenta_id = $1", [previa.id]);
   }
   if (!id) {
-    const fila = await primera<{ id: number }>("insert into cuentas_cv (correo, nombre, clave_hash) values ($1, $2, $3) returning id", [correo, nombre, SOLO_PLATAFORMA]);
+    const fila = await primera<{ id: number }>("insert into cuentas_cv (correo, nombre, clave_hash) values ($1, '', $2) returning id", [correo, SOLO_PLATAFORMA]);
     id = fila!.id;
-    await consultar("insert into datos_cv (cuenta_id, datos) values ($1, $2)", [id, JSON.stringify({ ...CV_VACIO, ...dividirNombre(nombre), correo })]);
+    await consultar("insert into datos_cv (cuenta_id, datos) values ($1, $2)", [id, JSON.stringify({ ...CV_VACIO, correo })]);
+  } else {
+    await consultar("update cuentas_cv set nombre = '' where id = $1", [id]);
   }
   await abrirSesion(id);
   return true;
