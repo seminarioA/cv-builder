@@ -169,3 +169,32 @@
     display: none;
   }
 }
+
+/* Lo que aparece en la vista previa entra con suavidad. */
+@keyframes bloqueNuevo {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes lineaNueva {
+  from {
+    opacity: 0;
+  }
+}
+
+.bloqueNuevo {
+  animation: bloqueNuevo 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.lineaNueva {
+  animation: lineaNueva 0.35s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bloqueNuevo,
+  .lineaNueva {
+    animation: none;
+  }
+}

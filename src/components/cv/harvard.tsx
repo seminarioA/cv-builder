@@ -13,7 +13,7 @@ import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef,
 import { linkedinCorto, nombreCompleto, type DatosCV } from "@/lib/cv/tipos";
 import { empresaConRuc, fechasEducacion, fechasExperiencia, ubicacion } from "@/lib/cv/fechas";
 import { textoHabilidad } from "@/lib/cv/habilidades";
-import { useAlMontar } from "./animacion";
+import { useAlMontar, useFlip } from "./animacion";
 import e from "./harvard.module.css";
 
 type Bloque = { clave: string; clase: string; contenido: ReactNode; conSiguiente?: boolean };
@@ -67,6 +67,26 @@ export function cortarLineas(texto: string, ancho: number, medir: (s: string) =>
   return lineas;
 }
 
+// Una línea que aparece después de cargar (texto que crece, escrito a mano o desde la consola) entra suave.
+function Linea({ texto, espaciado }: { texto: string; espaciado?: number }) {
+  const animar = useAlMontar();
+  return (
+    <span className={`${e.linea} ${animar ? e.lineaNueva : ""}`} style={espaciado ? { wordSpacing: `${espaciado}px` } : undefined}>
+      {texto}
+    </span>
+  );
+}
+
+// Un bloque (título, entrada, viñeta) que aparece después de cargar entra; los demás se deslizan a su lugar.
+function BloqueVista({ clave, clase, children }: { clave: string; clase: string; children: ReactNode }) {
+  const animar = useAlMontar();
+  return (
+    <div data-flip={clave} className={`${clase} ${animar ? e.bloqueNuevo : ""}`}>
+      {children}
+    </div>
+  );
+}
+
 function Justificado({ texto, ancho }: { texto: string; ancho: number }) {
   const familia = useContext(Fuente);
   if (!familia) return <div className={e.justificado}>{texto}</div>;
@@ -74,9 +94,7 @@ function Justificado({ texto, ancho }: { texto: string; ancho: number }) {
   return (
     <>
       {lineas.map((l, i) => (
-        <span key={i} className={e.linea} style={l.espaciado ? { wordSpacing: `${l.espaciado}px` } : undefined}>
-          {l.texto}
-        </span>
+        <Linea key={i} texto={l.texto} espaciado={l.espaciado} />
       ))}
     </>
   );
@@ -235,6 +253,8 @@ export function VistaHarvard({
 }) {
   const lista = useMemo(() => bloques(cv), [cv]);
   const medidor = useRef<HTMLDivElement>(null);
+  const cuerpoVisible = useRef<HTMLDivElement>(null);
+  useFlip(cuerpoVisible);
   const [hoja, setHoja] = useState<number[]>(lista.map((_, i) => i));
   const [desborde, setDesborde] = useState<Desborde>(null);
   const [familia, setFamilia] = useState("");
@@ -278,12 +298,12 @@ export function VistaHarvard({
       </div>
       <Hoja escala={escala} desborda={!!desborde}>
         <div className={`${e.pagina} cv-pagina`} style={{ transform: escala === 1 ? undefined : `scale(${escala})` }}>
-          <div className={e.cuerpo}>
+          <div ref={cuerpoVisible} className={e.cuerpo}>
             {hoja.map((i, j) =>
               lista[i] ? (
-                <div key={lista[i].clave} className={`${lista[i].clase} ${j === 0 ? e.arriba : ""}`}>
+                <BloqueVista key={lista[i].clave} clave={lista[i].clave} clase={`${lista[i].clase} ${j === 0 ? e.arriba : ""}`}>
                   {lista[i].contenido}
-                </div>
+                </BloqueVista>
               ) : null,
             )}
           </div>
