@@ -1,13 +1,12 @@
 "use client";
 // Controles del CV builder: lugar (país y ciudad), fechas (mes y año) y habilidades.
-import { cloneElement, useState, type ReactElement } from "react";
+import { cloneElement, useId, useState, type ReactElement } from "react";
 import { useAlMontar } from "./animacion";
 import { CIUDADES, MODALIDADES, PAISES, type Modalidad } from "@/lib/cv/lugares";
 import { duracion, MESES, partes } from "@/lib/cv/fechas";
 import { HABILIDADES_BLANDAS, HABILIDADES_TECNICAS, NIVELES, type Habilidad } from "@/lib/cv/habilidades";
 import e from "./constructor-cv.module.css";
 
-const OTRA = "__otra__";
 const AÑO_ACTUAL = new Date().getFullYear();
 const AÑOS = Array.from({ length: AÑO_ACTUAL + 6 - 1960 }, (_, i) => String(AÑO_ACTUAL + 5 - i));
 
@@ -37,47 +36,24 @@ export function Lugar({
   cambiar: (p: { ciudad?: string; pais?: string; modalidad?: Modalidad }) => void;
 }) {
   const lista = CIUDADES[pais] ?? [];
-  const [otra, setOtra] = useState(false);
-  const escribir = otra || !lista.length || (ciudad !== "" && !lista.includes(ciudad));
+  const sugerencias = useId();
   return (
     <div className={`campo ${e.campo}`}>
       <Etiqueta>Ubicación</Etiqueta>
       <div className={e.fila3} data-modalidad={modalidad !== undefined}>
-        <select aria-label="País" value={pais} onChange={(ev) => (setOtra(false), cambiar({ pais: ev.target.value, ciudad: "" }))}>
+        <select aria-label="País" value={pais} onChange={(ev) => cambiar({ pais: ev.target.value, ciudad: "" })}>
           <option value="">País…</option>
           {pais && !PAISES.includes(pais) && <option value={pais}>{pais}</option>}
           {PAISES.map((p) => (
             <option key={p}>{p}</option>
           ))}
         </select>
-        {escribir ? (
-          <Aparece key="escribir">
-            <div className={e.conBoton}>
-              <input aria-label="Ciudad" placeholder="Ciudad" value={ciudad} onChange={(ev) => cambiar({ ciudad: ev.target.value })} />
-              {lista.length > 0 && (
-                <button type="button" title="Elegir de la lista" onClick={() => (setOtra(false), cambiar({ ciudad: "" }))}>
-                  ☰
-                </button>
-              )}
-            </div>
-          </Aparece>
-        ) : (
-          <Aparece key="lista">
-            <select
-              aria-label="Ciudad"
-              value={ciudad}
-              onChange={(ev) =>
-                ev.target.value === OTRA ? (setOtra(true), cambiar({ ciudad: "" })) : cambiar({ ciudad: ev.target.value })
-              }
-            >
-              <option value="">Ciudad…</option>
-              {lista.map((c) => (
-                <option key={c}>{c}</option>
-              ))}
-              <option value={OTRA}>Otra ciudad…</option>
-            </select>
-          </Aparece>
-        )}
+        <input aria-label="Ciudad" placeholder="Ciudad" list={sugerencias} value={ciudad} onChange={(ev) => cambiar({ ciudad: ev.target.value })} />
+        <datalist id={sugerencias}>
+          {lista.map((c) => (
+            <option key={c} value={c} />
+          ))}
+        </datalist>
         {modalidad !== undefined && (
           <select aria-label="Modalidad" value={modalidad} onChange={(ev) => cambiar({ modalidad: ev.target.value as Modalidad })}>
             <option value="">Modalidad…</option>
@@ -285,50 +261,23 @@ export function FilaHabilidad({
   subir?: () => void;
   bajar?: () => void;
 }) {
+  const sugerencias = useId();
   const conocidas = blanda ? HABILIDADES_BLANDAS : TODAS_TECNICAS;
-  const [otra, setOtra] = useState(false);
-  const escribir = otra || (h.nombre !== "" && !conocidas.includes(h.nombre));
   return (
     <div className={`campo ${e.habilidad}`} data-blanda={blanda}>
+      <input
+        aria-label="Habilidad"
+        placeholder="Escribe una habilidad"
+        list={sugerencias}
+        value={h.nombre}
+        onChange={(ev) => cambiar({ nombre: ev.target.value })}
+      />
+      <datalist id={sugerencias}>
+        {conocidas.map((x) => (
+          <option key={x} value={x} />
+        ))}
+      </datalist>
       <div className={e.habilidadNombre}>
-        {escribir ? (
-          <Aparece key="escribir">
-            <div className={e.conBoton}>
-              <input
-                aria-label="Habilidad"
-                placeholder="Escribe la habilidad"
-                value={h.nombre}
-                onChange={(ev) => cambiar({ nombre: ev.target.value })}
-                autoFocus={otra}
-              />
-              <button type="button" title="Elegir de la lista" onClick={() => (setOtra(false), cambiar({ nombre: "" }))}>
-                ☰
-              </button>
-            </div>
-          </Aparece>
-        ) : (
-          <Aparece key="lista">
-            <select
-              aria-label="Habilidad"
-              value={h.nombre}
-              onChange={(ev) =>
-                ev.target.value === OTRA ? (setOtra(true), cambiar({ nombre: "" })) : cambiar({ nombre: ev.target.value })
-              }
-            >
-              <option value="">Elige una habilidad…</option>
-              {blanda
-                ? HABILIDADES_BLANDAS.map((x) => <option key={x}>{x}</option>)
-                : Object.entries(HABILIDADES_TECNICAS).map(([grupo, xs]) => (
-                    <optgroup key={grupo} label={grupo}>
-                      {xs.map((x) => (
-                        <option key={x}>{x}</option>
-                      ))}
-                    </optgroup>
-                  ))}
-              <option value={OTRA}>Otra (escribir)…</option>
-            </select>
-          </Aparece>
-        )}
         {!blanda && (
           <select aria-label="Nivel" value={h.nivel} onChange={(ev) => cambiar({ nivel: ev.target.value })}>
             <option value="">Sin nivel</option>

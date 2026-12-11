@@ -165,6 +165,7 @@ export function ConstructorCV({
           <button type="button" className="boton boton--secundario boton--chico" onClick={historial.rehacer} disabled={!historial.puedeRehacer} aria-label="Rehacer" title="Rehacer (⇧⌘Z)">
             <Flecha rehacer />
           </button>
+          <Historial cv={cv} conCuenta={!!cuenta} restaurar={setCv} />
           <button type="button" className="boton boton--secundario boton--chico" onClick={descargarPdf} disabled={!!desborde || agotado} title={bloqueo}>
             PDF
           </button>
@@ -250,7 +251,6 @@ export function ConstructorCV({
         <Seccion titulo={cv.titulos.publicaciones || "Publicaciones"}>
           <EditorPublicaciones {...editor} />
         </Seccion>
-        <Historial cv={cv} conCuenta={!!cuenta} restaurar={setCv} />
         {cuenta && <Consola />}
         <Seccion titulo="Títulos de las secciones">
           <EditorTitulos {...editor} />

@@ -1,5 +1,5 @@
 "use client";
-// Sección «Historial»: los últimos 100 cambios, cada uno con «Restaurar».
+// Botón «Historial» de la barra: los últimos 100 cambios, cada uno con «Restaurar».
 import { useEffect, useRef, useState } from "react";
 import { JUNTAR_MS, queCambio, TOPE_HISTORIAL, type Version } from "@/lib/cv/cambios";
 import { normalizarCV, type DatosCV } from "@/lib/cv/tipos";
@@ -63,26 +63,55 @@ export function Historial({ cv, conCuenta, restaurar }: { cv: DatosCV; conCuenta
     return () => clearTimeout(t);
   }, [abierto, cv, conCuenta]);
 
+  const caja = useRef<HTMLDivElement>(null);
+  // El panel se cierra con Escape o al pulsar fuera.
+  useEffect(() => {
+    if (!abierto) return;
+    const tecla = (ev: KeyboardEvent) => ev.key === "Escape" && setAbierto(false);
+    const fuera = (ev: PointerEvent) => !caja.current?.contains(ev.target as Node) && setAbierto(false);
+    window.addEventListener("keydown", tecla);
+    window.addEventListener("pointerdown", fuera);
+    return () => {
+      window.removeEventListener("keydown", tecla);
+      window.removeEventListener("pointerdown", fuera);
+    };
+  }, [abierto]);
+
   return (
-    <details className={e.seccion} onToggle={(ev) => setAbierto(ev.currentTarget.open)}>
-      <summary>Historial</summary>
-      <div className={e.contenidoSeccion}>
-        {versiones === null && <span className="pista">Cargando…</span>}
-        {versiones?.length === 0 && <span className="pista">Aún no hay cambios.</span>}
-        <ul className={e.versiones}>
-          {versiones?.map((v, i) => (
-            <li key={`${v.cuando}-${i}`}>
-              <div>
-                <strong>{v.que}</strong>
-                <span>{hora(v.cuando)}</span>
-              </div>
-              <button type="button" className="boton-texto" onClick={() => restaurar(normalizarCV(v.datos))}>
-                Restaurar
-              </button>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </details>
+    <div ref={caja}>
+      <button
+        type="button"
+        className="boton boton--secundario boton--chico"
+        onClick={() => setAbierto((v) => !v)}
+        aria-expanded={abierto}
+        aria-label="Historial"
+        title="Historial"
+      >
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+          <path d="M3 3v5h5M12 7v5l3 2" />
+        </svg>
+      </button>
+      {abierto && (
+        <div className={e.panelHistorial} role="dialog" aria-label="Historial de cambios">
+          <strong>Historial</strong>
+          {versiones === null && <p className="pista">Cargando…</p>}
+          {versiones?.length === 0 && <p className="pista">Aún no hay cambios.</p>}
+          <ul className={e.versiones}>
+            {versiones?.map((v, i) => (
+              <li key={`${v.cuando}-${i}`}>
+                <div>
+                  <strong>{v.que}</strong>
+                  <span>{hora(v.cuando)}</span>
+                </div>
+                <button type="button" className="boton-texto" onClick={() => restaurar(normalizarCV(v.datos))}>
+                  Restaurar
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
   );
 }

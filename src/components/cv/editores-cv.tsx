@@ -154,6 +154,7 @@ function Lista<T extends { id: string }>({
   const caja = useRef<HTMLDivElement>(null);
   const ultimos = useRef(items);
   ultimos.current = items;
+  const [plegados, setPlegados] = useState<string[]>([]);
   const { saliendo, quitar } = useQuitarAnimado();
   useFlip(caja);
   return (
@@ -162,7 +163,17 @@ function Lista<T extends { id: string }>({
         {items.map((x, i) => (
           <ItemAnimado key={x.id} id={x.id} saliendo={saliendo.has(x.id)} className={e.elemento}>
             <div className={e.cabeceraElemento}>
-              <strong>{titulo(x) || `${nombre} ${i + 1}`}</strong>
+              <button
+                type="button"
+                className={e.plegar}
+                aria-expanded={!plegados.includes(x.id)}
+                onClick={() => setPlegados((p) => (p.includes(x.id) ? p.filter((y) => y !== x.id) : [...p, x.id]))}
+              >
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true">
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
+                <strong>{titulo(x) || `${nombre} ${i + 1}`}</strong>
+              </button>
               <Herramientas
                 i={i}
                 total={items.length}
@@ -170,7 +181,9 @@ function Lista<T extends { id: string }>({
                 quitar={() => quitar(x.id, () => cambiar(ultimos.current.filter((y) => y.id !== x.id)))}
               />
             </div>
-            {render(x, (p) => cambiar(ultimos.current.map((y) => (y.id === x.id ? { ...y, ...p } : y))))}
+            <div className={e.cuerpo} hidden={plegados.includes(x.id)}>
+              {render(x, (p) => cambiar(ultimos.current.map((y) => (y.id === x.id ? { ...y, ...p } : y))))}
+            </div>
           </ItemAnimado>
         ))}
       </div>
