@@ -1,13 +1,13 @@
-/* Estilos base de Leaf, con la identidad de Los Andes Labs: azul sobre crema, títulos en Bodoni,
+/* Estilos base de Leaf, con la identidad de Los Andes Labs: azul sobre blanco, títulos en Bodoni,
    texto en Inter Tight y bordes rectos. Lo propio de cada pantalla va en sus .module.css. */
 :root {
   --azul: #1c2fae;
   --azul-hondo: #15238a;
-  --crema: #f1ead8;
-  --crema-hondo: #e7dec6;
-  --fondo: var(--crema);
-  --fondo-alt: var(--crema-hondo);
-  --superficie: #f8f3e6;
+  --blanco: #ffffff;
+  --blanco-hondo: #f4f5f7;
+  --fondo: var(--blanco);
+  --fondo-alt: var(--blanco-hondo);
+  --superficie: #ffffff;
   --tinta: #1c2fae;
   --tenue: #4a579f;
   --linea: rgba(28, 47, 174, 0.28);
@@ -15,7 +15,7 @@
   --acento: var(--azul);
   --boton: var(--azul);
   --boton-hover: var(--azul-hondo);
-  --acento-tinta: var(--crema);
+  --acento-tinta: var(--blanco);
   --acento-suave: rgba(28, 47, 174, 0.1);
   --alerta: #a1161f;
   --alerta-suave: #f4dcd3;
@@ -186,7 +186,7 @@ a {
   padding: 10px 12px;
   border: 1px solid var(--linea-control);
   border-radius: var(--radio);
-  background: var(--capa-campo);
+  background-color: var(--capa-campo);
   color: var(--tinta);
   font: inherit;
   font-size: 1rem; /* 16px evita el zoom automático en iOS */
@@ -291,7 +291,7 @@ details[open] > :not(summary) { animation: desplegar 0.22s ease both; }
    La caída va en una capa y el vaivén en otra, así el recorrido se ve como en el aire. */
 .cargando { display: grid; place-content: center; justify-items: center; gap: 16px; min-height: 100dvh; color: var(--azul); }
 .cargando p { margin: 0; font-size: var(--t-s); letter-spacing: 0.04em; }
-.cargando--sobre { position: fixed; inset: 0; z-index: 20; min-height: 0; background: color-mix(in srgb, var(--crema) 94%, transparent); }
+.cargando--sobre { position: fixed; inset: 0; z-index: 20; min-height: 0; background: color-mix(in srgb, var(--blanco) 94%, transparent); }
 .cargando__aire { position: relative; width: 180px; height: 190px; }
 .cargando__caida { position: absolute; left: 54px; top: 0; animation: hoja-caida 2.4s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite; }
 .cargando__vaiven { transform-origin: 50% 90%; animation: hoja-vaiven 1.2s ease-in-out infinite alternate; }
@@ -310,3 +310,16 @@ details[open] > :not(summary) { animation: desplegar 0.22s ease both; }
   .cargando__caida { top: 70px; }
 }
 @media print { .cargando { display: none; } }
+
+/* Desplegables: flecha propia con margen. La nativa quedaba pegada al borde (y encima de él). */
+select {
+  appearance: none;
+  -webkit-appearance: none;
+  text-overflow: ellipsis;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%231c2fae' stroke-width='1.5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+}
+.campo select,
+select { padding-right: 30px; }
+select:disabled { opacity: 0.6; }

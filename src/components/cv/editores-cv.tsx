@@ -6,6 +6,7 @@ import { FilaHabilidad, IntervaloAños, IntervaloMeses, Lugar } from "./campos-c
 import { useAlMontar, useFlip, useQuitarAnimado } from "./animacion";
 import { esBlanda } from "@/lib/cv/habilidades";
 import { INSTITUCIONES, SIGLAS } from "@/lib/cv/instituciones";
+import { EMPRESAS } from "@/lib/cv/empresas";
 import {
   nuevaEducacion,
   nuevaExperiencia,
@@ -383,38 +384,45 @@ export function EditorHabilidades({ cv, set }: Editor) {
 
 export function EditorExperiencia({ cv, set }: Editor) {
   return (
-    <Lista<Experiencia>
-      items={cv.experiencia}
-      cambiar={(l) => set("experiencia", l)}
-      nombre="Experiencia"
-      titulo={(x) => x.empresa}
-      agregar="Agregar experiencia"
-      nuevo={nuevaExperiencia}
-      render={(x, s) => (
-        <>
-          <div className={e.empresaRuc}>
-            <Campo etiqueta="Empresa" valor={x.empresa} cambiar={(v) => s({ empresa: v })} />
+    <>
+      <Lista<Experiencia>
+        items={cv.experiencia}
+        cambiar={(l) => set("experiencia", l)}
+        nombre="Experiencia"
+        titulo={(x) => x.empresa}
+        agregar="Agregar experiencia"
+        nuevo={nuevaExperiencia}
+        render={(x, s) => (
+          <>
+            <div className={e.empresaRuc}>
+              <Campo etiqueta="Empresa" valor={x.empresa} lista="cv-empresas" cambiar={(v) => s({ empresa: v })} />
+              <Campo
+                etiqueta="RUC (opcional)"
+                valor={x.ruc}
+                cambiar={(v) => s({ ruc: v.replace(/[^\d-]/g, "").slice(0, 13) })}
+                placeholder="20123456789"
+                modo="numeric"
+              />
+            </div>
+            <Campo etiqueta="Cargo" valor={x.cargo} cambiar={(v) => s({ cargo: v })} />
+            <Lugar ciudad={x.ciudad} pais={x.pais} modalidad={x.modalidad} cambiar={(v) => s(v)} />
+            <IntervaloMeses x={x} cambiar={(v) => s(v)} />
             <Campo
-              etiqueta="RUC (opcional)"
-              valor={x.ruc}
-              cambiar={(v) => s({ ruc: v.replace(/[^\d-]/g, "").slice(0, 13) })}
-              placeholder="20123456789"
-              modo="numeric"
+              etiqueta="Logros"
+              filas={5}
+              valor={x.logros.join("\n")}
+              cambiar={(v) => s({ logros: v.split("\n") })}
+              pista="Uno por línea; cada línea es una viñeta. Empieza con un verbo: Diseñé, Lideré, Implementé…"
             />
-          </div>
-          <Campo etiqueta="Cargo" valor={x.cargo} cambiar={(v) => s({ cargo: v })} />
-          <Lugar ciudad={x.ciudad} pais={x.pais} modalidad={x.modalidad} cambiar={(v) => s(v)} />
-          <IntervaloMeses x={x} cambiar={(v) => s(v)} />
-          <Campo
-            etiqueta="Logros"
-            filas={5}
-            valor={x.logros.join("\n")}
-            cambiar={(v) => s({ logros: v.split("\n") })}
-            pista="Uno por línea; cada línea es una viñeta. Empieza con un verbo: Diseñé, Lideré, Implementé…"
-          />
-        </>
-      )}
-    />
+          </>
+        )}
+      />
+      <datalist id="cv-empresas">
+        {EMPRESAS.map((n) => (
+          <option key={n} value={n} />
+        ))}
+      </datalist>
+    </>
   );
 }
 
