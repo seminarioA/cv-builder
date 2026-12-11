@@ -44,10 +44,10 @@ for ruta in /ingresar /registro /plantillas/harvard.docx /api/salud; do
   [ "$codigo" = 200 ] || { docker logs --tail 80 "$app"; exit 1; }
 done
 
-# Sin sesión, el CV builder manda a ingresar.
-destino="$(curl -s -o /dev/null -w '%{redirect_url}' "$url")"
-echo "/ → $destino"
-case "$destino" in */leaf/ingresar*) ;; *) exit 1 ;; esac
+# Sin sesión, Leaf se puede usar.
+codigo="$(curl -s -o /dev/null -w '%{http_code}' "$url")"
+echo "$codigo /"
+[ "$codigo" = 200 ] || { docker logs --tail 80 "$app"; exit 1; }
 
 # Las tablas existen.
 docker exec "$db" psql -U cv -d cv -tAc "select count(*) from information_schema.tables where table_name in ('cuentas_cv','sesiones_cv','datos_cv')" | grep -qx 3

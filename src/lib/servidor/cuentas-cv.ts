@@ -5,6 +5,7 @@ import { cookies } from "next/headers";
 import { cache } from "react";
 import { cifrarClave, hashToken, nuevoToken, verificarClave } from "./claves";
 import { consultar, primera } from "./db";
+import { anotarCambio } from "./historial";
 import { administrador } from "./plataforma";
 import { CV_VACIO, normalizarCV, type DatosCV } from "@/lib/cv/tipos";
 
@@ -95,7 +96,7 @@ export const cuentaActual = cache(async (): Promise<CuentaCV | null> => {
   const token = (await cookies()).get(COOKIE)?.value;
   if (!token) return null;
   const c = await primera<CuentaCV>(
-    `select c.id, c.correo, c.nombre from sesiones_cv s join cuentas_cv c on c.id = s.cuenta_id
+    `select c.id, c.correo, case when c.clave_hash = 'plataforma' then '' else c.nombre end as nombre from sesiones_cv s join cuentas_cv c on c.id = s.cuenta_id
      where s.token_hash = $1 and s.expira > now()`,
     [hashToken(token)],
   );
@@ -120,4 +121,5 @@ export async function escribirDatos(cuentaId: number, cambios: { datos?: DatosCV
      on conflict (cuenta_id) do update set datos = excluded.datos, paso = excluded.paso, plantilla = excluded.plantilla, actualizado = now()`,
     [cuentaId, JSON.stringify(datos), paso, cambios.plantilla ?? actual.plantilla],
   );
+  await anotarCambio(cuentaId, actual.datos, datos);
 }

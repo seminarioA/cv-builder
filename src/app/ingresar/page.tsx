@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { MarcoIngreso } from "@/components/marco-ingreso";
@@ -14,6 +15,9 @@ export default async function IngresarCV({ searchParams }: { searchParams: Promi
   return (
     <MarcoIngreso titulo="Ingresa a Leaf" bajada="Tus datos se guardan en tu cuenta y arman tu CV.">
       <FormularioIngresoCV siguiente={destino} />
+      <p className="ingreso__sin-cuenta">
+        <Link href="/">Usar Leaf sin cuenta</Link>
+      </p>
     </MarcoIngreso>
   );
 }

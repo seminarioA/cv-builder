@@ -983,3 +983,99 @@
   grid-template-columns: minmax(0, 0.45fr) minmax(0, 1fr);
   gap: 8px;
 }
+
+/* Logros: una fila por viñeta. */
+.logros {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.logros li {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.logros li::before {
+  content: "•";
+  padding-top: 10px;
+  color: var(--tenue);
+}
+
+.logros li textarea {
+  flex: 1;
+  min-width: 0;
+  resize: vertical;
+}
+
+.logros li button {
+  width: 30px;
+  height: 30px;
+  border: 0;
+  background: none;
+  color: var(--tenue);
+  cursor: pointer;
+}
+
+.logros li button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+/* Sin cuenta: cuántas descargas quedan y cómo ingresar. */
+.cuota {
+  display: grid;
+  gap: 8px;
+  font-size: var(--t-s);
+}
+
+.cuota span {
+  color: var(--tenue);
+  font-size: var(--t-xs);
+}
+
+.cuota div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+@media print {
+  .app[data-sin-impresion] {
+    display: none;
+  }
+}
+
+/* Historial: una fila por cambio. */
+.versiones {
+  display: grid;
+  gap: 2px;
+  max-height: 320px;
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  list-style: none;
+}
+
+.versiones li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--linea);
+  font-size: var(--t-s);
+}
+
+.versiones li div {
+  display: grid;
+  min-width: 0;
+}
+
+.versiones li span {
+  color: var(--tenue);
+  font-size: var(--t-xs);
+}

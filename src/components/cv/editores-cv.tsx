@@ -7,6 +7,7 @@ import { useAlMontar, useFlip, useQuitarAnimado } from "./animacion";
 import { esBlanda } from "@/lib/cv/habilidades";
 import { INSTITUCIONES, SIGLAS } from "@/lib/cv/instituciones";
 import { EMPRESAS } from "@/lib/cv/empresas";
+import { CARGOS } from "@/lib/cv/cargos";
 import {
   nuevaEducacion,
   nuevaExperiencia,
@@ -19,7 +20,7 @@ import {
   type Publicacion,
   type Titulos,
 } from "@/lib/cv/tipos";
-import { guardarDatos } from "@/app/acciones";
+import { guardarDatos } from "./servidor";
 import e from "./constructor-cv.module.css";
 
 export type Editor = {
@@ -61,7 +62,7 @@ export function useAutoguardado(cv: DatosCV, extra: { paso?: number; plantilla?:
   // Si cierra la pestaña antes de que se guarde, se intenta igual.
   useEffect(() => {
     const salir = () => {
-      if (ultimo.current) void guardarDatos(ultimo.current);
+      if (ultimo.current) void guardarDatos(ultimo.current, true).catch(() => {});
     };
     window.addEventListener("pagehide", salir);
     return () => window.removeEventListener("pagehide", salir);
@@ -70,11 +71,11 @@ export function useAutoguardado(cv: DatosCV, extra: { paso?: number; plantilla?:
 }
 
 export function TextoGuardado({ estado }: { estado: EstadoGuardado }) {
+  if (!estado) return null;
   const t = {
-    "": "Se guarda solo mientras escribes",
     guardando: "Guardando…",
     guardado: "Guardado",
-    error: "No se pudo guardar; revisa tu conexión",
+    error: "No se pudo guardar. Recarga la página.",
   }[estado];
   return (
     <span className={e.estado} role="status" data-estado={estado}>
@@ -370,6 +371,45 @@ export function EditorHabilidades({ cv, set }: Editor) {
   );
 }
 
+// Cada logro es una viñeta del CV: una fila propia, con Enter para pasar a la siguiente.
+function Logros({ logros, cambiar }: { logros: string[]; cambiar: (v: string[]) => void }) {
+  const caja = useRef<HTMLUListElement>(null);
+  const filas = logros.length ? logros : [""];
+  const agregar = (i: number) => {
+    cambiar([...filas.slice(0, i + 1), "", ...filas.slice(i + 1)]);
+    requestAnimationFrame(() => caja.current?.querySelectorAll("textarea")[i + 1]?.focus());
+  };
+  return (
+    <div className={`campo ${e.campo}`}>
+      <span className={e.etiqueta}>Logros</span>
+      <ul ref={caja} className={e.logros}>
+        {filas.map((l, i) => (
+          <li key={i}>
+            <textarea
+              rows={2}
+              aria-label={`Logro ${i + 1}`}
+              placeholder={i === 0 ? "Diseñé, lideré, implementé…" : ""}
+              value={l}
+              onChange={(ev) => cambiar(filas.map((x, j) => (j === i ? ev.target.value.replace(/\n/g, " ") : x)))}
+              onKeyDown={(ev) => {
+                if (ev.key !== "Enter") return;
+                ev.preventDefault();
+                agregar(i);
+              }}
+            />
+            <button type="button" aria-label={`Quitar logro ${i + 1}`} onClick={() => cambiar(filas.filter((_, j) => j !== i))} disabled={filas.length === 1 && !l}>
+              ✕
+            </button>
+          </li>
+        ))}
+      </ul>
+      <button type="button" className={`boton-texto ${e.agregar}`} onClick={() => agregar(filas.length - 1)}>
+        + Agregar logro
+      </button>
+    </div>
+  );
+}
+
 export function EditorExperiencia({ cv, set }: Editor) {
   return (
     <>
@@ -392,19 +432,18 @@ export function EditorExperiencia({ cv, set }: Editor) {
                 modo="numeric"
               />
             </div>
-            <Campo etiqueta="Cargo" valor={x.cargo} cambiar={(v) => s({ cargo: v })} />
+            <Campo etiqueta="Cargo" valor={x.cargo} lista="cv-cargos" cambiar={(v) => s({ cargo: v })} />
             <Lugar ciudad={x.ciudad} pais={x.pais} modalidad={x.modalidad} cambiar={(v) => s(v)} />
             <IntervaloMeses x={x} cambiar={(v) => s(v)} />
-            <Campo
-              etiqueta="Logros"
-              filas={5}
-              valor={x.logros.join("\n")}
-              cambiar={(v) => s({ logros: v.split("\n") })}
-              pista="Uno por línea; cada línea es una viñeta. Empieza con un verbo: Diseñé, Lideré, Implementé…"
-            />
+            <Logros logros={x.logros} cambiar={(v) => s({ logros: v })} />
           </>
         )}
       />
+      <datalist id="cv-cargos">
+        {CARGOS.map((n) => (
+          <option key={n} value={n} />
+        ))}
+      </datalist>
       <datalist id="cv-empresas">
         {EMPRESAS.map((n) => (
           <option key={n} value={n} />

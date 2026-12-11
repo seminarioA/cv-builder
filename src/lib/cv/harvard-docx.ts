@@ -141,9 +141,10 @@ export function documentoHarvard(cv: DatosCV): { documento: string; relaciones: 
     });
   }
 
-  if (cv.educacion.length) {
+  const estudios = cv.educacion.filter((x) => x.institucion.trim() || x.titulo.trim());
+  if (estudios.length) {
     p(titulo(cv.titulos.educacion));
-    for (const e of cv.educacion) {
+    for (const e of estudios) {
       cerrar(fila(izquierda(e.institucion, true, -543), derecha(ubicacion(e), true), 567));
       cerrar(fila(izquierda(e.titulo, false, -260), derecha(fechasEducacion(e), true), 567));
     }
@@ -160,9 +161,10 @@ export function documentoHarvard(cv: DatosCV): { documento: string; relaciones: 
     }
   }
 
-  if (cv.experiencia.length) {
+  const empleos = cv.experiencia.filter((x) => x.empresa.trim() || x.cargo.trim());
+  if (empleos.length) {
     p(titulo(cv.titulos.experiencia));
-    for (const x of cv.experiencia) {
+    for (const x of empleos) {
       cerrar(fila(izquierda(empresaConRuc(x), true), derecha(ubicacion(x), false), 720));
       cerrar(fila(izquierda(x.cargo, false), derecha(fechasExperiencia(x), false), 720));
       for (const l of x.logros.filter((l) => l.trim())) p(vineta(1, `<w:r>${t(l)}</w:r>`));

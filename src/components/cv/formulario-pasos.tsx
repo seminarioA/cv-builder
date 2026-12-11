@@ -16,6 +16,9 @@ import {
   useAutoguardado,
   type Editor,
 } from "./editores-cv";
+import { useBorrador } from "./borrador";
+import { useHistorial } from "./historial";
+import { Flecha } from "./flechas";
 import { importarDocx } from "@/lib/cv/importar-docx";
 import { silenciarEntradas } from "./animacion";
 import { Cargando } from "@/components/leaf/cargando";
@@ -68,6 +71,8 @@ export function FormularioPasos({
   const archivo = useRef<HTMLInputElement>(null);
   const titulo = useRef<HTMLHeadingElement>(null);
   const estado = useAutoguardado(cv, { paso });
+  useBorrador(cv, setCv, false);
+  const historial = useHistorial(cv, setCv);
 
   const set = <K extends keyof DatosCV>(k: K, v: DatosCV[K]) => setCv((c) => ({ ...c, [k]: v }));
   const ir = (n: number) => {
@@ -108,6 +113,12 @@ export function FormularioPasos({
           <MarcaLeaf />
         </Link>
         <div className={e.acciones}>
+          <button type="button" className="boton-texto" onClick={historial.deshacer} disabled={!historial.puedeDeshacer} aria-label="Deshacer" title="Deshacer (⌘Z)">
+            <Flecha />
+          </button>
+          <button type="button" className="boton-texto" onClick={historial.rehacer} disabled={!historial.puedeRehacer} aria-label="Rehacer" title="Rehacer (⇧⌘Z)">
+            <Flecha rehacer />
+          </button>
           <TextoGuardado estado={estado} />
           <form action={salir}>
             <button type="submit" className="boton-texto">

@@ -19,3 +19,25 @@ create table if not exists datos_cv (
   plantilla text not null default 'harvard',
   actualizado timestamptz not null default now()
 );
+-- Descargas de quien usa Leaf sin cuenta (identificado por una cookie).
+create table if not exists descargas_anonimas (
+  token_hash text primary key,
+  n integer not null default 0,
+  actualizado timestamptz not null default now()
+);
+-- El contenido de cada CV descargado.
+create table if not exists descargas_cv (
+  id serial primary key,
+  cuenta_id integer references cuentas_cv(id) on delete cascade,
+  formato text not null,
+  datos jsonb not null,
+  creado timestamptz not null default now()
+);
+-- Los últimos cambios de cada CV (hasta 100 por cuenta), para volver a una versión anterior.
+create table if not exists historial_cv (
+  id serial primary key,
+  cuenta_id integer not null references cuentas_cv(id) on delete cascade,
+  que text not null,
+  datos jsonb not null,
+  creado timestamptz not null default now()
+);

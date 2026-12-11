@@ -1,11 +1,9 @@
 "use server";
-// Acciones del CV builder: cuenta (registro, ingreso, salida) y datos del CV de la persona.
+// Acciones del CV builder: cuenta (registro, ingreso y salida).
 import { redirect } from "next/navigation";
-import { cerrarSesionCuenta, cuentaActual, escribirDatos, ingresarCuenta, registrarCuenta } from "@/lib/servidor/cuentas-cv";
+import { cerrarSesionCuenta, ingresarCuenta, registrarCuenta } from "@/lib/servidor/cuentas-cv";
 import { esperaPorIntentos, limpiarIntentos, registrarFallo } from "@/lib/servidor/limite";
 import { errorCorreo } from "@/lib/validacion";
-import { plantilla } from "@/lib/cv/plantillas";
-import type { DatosCV } from "@/lib/cv/tipos";
 
 export type EstadoCuenta = { estado: "inicial" | "error"; mensaje?: string; correo?: string; nombres?: string; apellidos?: string };
 
@@ -54,16 +52,4 @@ export async function ingresar(_e: EstadoCuenta, f: FormData): Promise<EstadoCue
 export async function salir() {
   await cerrarSesionCuenta();
   redirect("/ingresar");
-}
-
-const MAX_BYTES = 200_000;
-
-/** Guarda los datos (y, si viene, el paso del formulario o la plantilla). */
-export async function guardarDatos(cambios: { datos?: DatosCV; paso?: number; plantilla?: string }): Promise<{ ok: boolean; error?: string }> {
-  const c = await cuentaActual();
-  if (!c) return { ok: false, error: "Tu sesión terminó. Vuelve a ingresar." };
-  if (cambios.datos && JSON.stringify(cambios.datos).length > MAX_BYTES) return { ok: false, error: "Los datos son demasiado grandes." };
-  const paso = Number.isInteger(cambios.paso) ? Math.max(0, Math.min(20, cambios.paso!)) : undefined;
-  await escribirDatos(c.id, { datos: cambios.datos, paso, plantilla: cambios.plantilla ? plantilla(cambios.plantilla).id : undefined });
-  return { ok: true };
 }

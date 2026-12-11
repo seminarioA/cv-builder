@@ -322,3 +322,4 @@ select:disabled { opacity: 0.6; }
 }
 input[list]::-webkit-calendar-picker-indicator { opacity: 0; }
 input[list]::-webkit-list-button { opacity: 0; }
+.ingreso__sin-cuenta { margin: 0; text-align: center; font-size: var(--t-s); }

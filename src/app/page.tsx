@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Tinos } from "next/font/google";
 import { ConstructorCV } from "@/components/cv/constructor-cv";
+import { descargasRestantes } from "@/lib/servidor/descargas";
+import { CV_VACIO } from "@/lib/cv/tipos";
 import { cuentaActual, leerDatos } from "@/lib/servidor/cuentas-cv";
 
 // Tinos: mismas métricas que Times New Roman, para equipos que no la tienen instalada.
@@ -16,7 +18,13 @@ export const dynamic = "force-dynamic";
 
 export default async function PaginaCVBuilder() {
   const cuenta = await cuentaActual();
-  if (!cuenta) redirect("/ingresar");
+  if (!cuenta) {
+    return (
+      <div className={tinos.variable}>
+        <ConstructorCV cuenta={null} datos={CV_VACIO} plantillaInicial="harvard" restantes={await descargasRestantes()} />
+      </div>
+    );
+  }
   const { datos, paso, plantilla } = await leerDatos(cuenta.id);
   // Quien todavía no empezó a cargar sus datos va primero al formulario por pasos.
   if (paso === 0) redirect("/mis-datos");

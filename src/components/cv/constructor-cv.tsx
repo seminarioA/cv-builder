@@ -20,6 +20,12 @@ import {
 import { armarDocx, nombreArchivo, PLANTILLAS, plantilla, type IdPlantilla } from "@/lib/cv/plantillas";
 import type { DatosCV } from "@/lib/cv/tipos";
 import { salir } from "@/app/acciones";
+import { pedirDescarga } from "./servidor";
+import { useBorrador } from "./borrador";
+import { useHistorial } from "./historial";
+import { Flecha } from "./flechas";
+import { Historial } from "./versiones";
+import { MAXIMO_SIN_CUENTA } from "@/lib/cv/cuota";
 import e from "./constructor-cv.module.css";
 
 const ANCHO_PAGINA = (612 * 4) / 3; // px
@@ -37,8 +43,10 @@ export function ConstructorCV({
   cuenta,
   datos,
   plantillaInicial,
+  restantes,
 }: {
-  cuenta: { nombre: string; correo: string };
+  cuenta: { nombre: string; correo: string } | null;
+  restantes?: number;
   datos: DatosCV;
   plantillaInicial: string;
 }) {
@@ -54,7 +62,24 @@ export function ConstructorCV({
   const [desborde, setDesborde] = useState<Desborde>(null);
   const bloqueo = desborde ? "Tu CV no cabe en una hoja. Acorta el texto para descargarlo." : undefined;
   const marco = useRef<HTMLDivElement>(null);
-  const estado = useAutoguardado(cv, { plantilla: idPlantilla });
+  const estado = useAutoguardado(cv, { plantilla: idPlantilla }, !!cuenta);
+  useBorrador(cv, setCv, !cuenta);
+  const historial = useHistorial(cv, setCv);
+  const [quedan, setQuedan] = useState(restantes ?? 0);
+  const agotado = !cuenta && quedan <= 0;
+
+  // Sin cuenta, cada descarga gasta una de la cuota; el servidor lleva la cuenta.
+  async function permitido(formato: "pdf" | "docx") {
+    const r = await pedirDescarga(formato, cv).catch(() => null);
+    // Con cuenta la descarga no se condiciona: si no se pudo anotar, igual se entrega.
+    if (!r && cuenta) return true;
+    if (!r) {
+      setAviso("No se pudo descargar; revisa tu conexión.");
+      return false;
+    }
+    if (!cuenta) setQuedan(r.quedan ?? 0);
+    return r.ok;
+  }
 
   useEffect(() => {
     const nodo = marco.current;
@@ -88,6 +113,7 @@ export function ConstructorCV({
       const r = await fetch(p.base);
       if (!r.ok) throw new Error();
       const docx = await armarDocx(new Uint8Array(await r.arrayBuffer()), p, cv);
+      if (!(await permitido("docx"))) return;
       const url = URL.createObjectURL(
         new Blob([docx as BlobPart], { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" }),
       );
@@ -103,16 +129,21 @@ export function ConstructorCV({
     }
   }
 
-  function descargarPdf() {
+  // Sin cuenta, el CV solo se imprime desde el botón (que descuenta la cuota), no con ⌘P.
+  const app = useRef<HTMLDivElement>(null);
+  async function descargarPdf() {
+    if (!(await permitido("pdf"))) return;
+    app.current?.removeAttribute("data-sin-impresion");
     // El nombre del PDF que propone el navegador sale del título de la página.
     const antes = document.title;
     document.title = nombreArchivo(cv, "pdf").replace(/\.pdf$/, "");
     window.print();
     document.title = antes;
+    if (!cuenta) app.current?.setAttribute("data-sin-impresion", "");
   }
 
   return (
-    <div className={e.app} data-vista={vista}>
+    <div ref={app} className={e.app} data-vista={vista} data-sin-impresion={cuenta ? undefined : ""}>
       {(abriendo || ocupado) && <Cargando sobre texto={ocupado ? "Armando tu Word…" : "Abriendo tu CV…"} />}
       <header className={e.barra}>
         <Link href="/" className={e.marca} aria-label="Leaf, de Los Andes Labs">
@@ -127,10 +158,16 @@ export function ConstructorCV({
           </button>
         </div>
         <div className={e.acciones}>
-          <button type="button" className="boton boton--secundario boton--chico" onClick={descargarPdf} disabled={!!desborde} title={bloqueo}>
+          <button type="button" className="boton boton--secundario boton--chico" onClick={historial.deshacer} disabled={!historial.puedeDeshacer} aria-label="Deshacer" title="Deshacer (⌘Z)">
+            <Flecha />
+          </button>
+          <button type="button" className="boton boton--secundario boton--chico" onClick={historial.rehacer} disabled={!historial.puedeRehacer} aria-label="Rehacer" title="Rehacer (⇧⌘Z)">
+            <Flecha rehacer />
+          </button>
+          <button type="button" className="boton boton--secundario boton--chico" onClick={descargarPdf} disabled={!!desborde || agotado} title={bloqueo}>
             PDF
           </button>
-          <button type="button" className="boton boton--chico" onClick={descargarWord} disabled={ocupado || !!desborde} title={bloqueo}>
+          <button type="button" className="boton boton--chico" onClick={descargarWord} disabled={ocupado || !!desborde || agotado} title={bloqueo}>
             {ocupado ? "Generando…" : "Word (.docx)"}
           </button>
         </div>
@@ -138,9 +175,11 @@ export function ConstructorCV({
 
       <aside className={e.lateral} aria-label="Datos del CV">
         <div className={e.perfiles}>
+          {cuenta ? (
+            <>
           <div className={e.cuenta}>
             <div>
-              <strong>{cuenta.nombre}</strong>
+              {cuenta.nombre && <strong>{cuenta.nombre}</strong>}
               <span>{cuenta.correo}</span>
             </div>
             <form action={salir}>
@@ -152,7 +191,22 @@ export function ConstructorCV({
           <Link href="/mis-datos" className="boton boton--secundario boton--chico">
             Editar mis datos paso a paso
           </Link>
-          <TextoGuardado estado={estado} />
+              <TextoGuardado estado={estado} />
+            </>
+          ) : (
+            <div className={e.cuota} role="status">
+              <strong>{agotado ? "Usaste tus 10 descargas" : `Te quedan ${quedan} de ${MAXIMO_SIN_CUENTA} descargas`}</strong>
+              <span>Estás sin cuenta: tu borrador queda en este navegador, y guardamos una copia de lo que descargas. Ingresa para descargas con mayor cuota.</span>
+              <div>
+                <Link href="/ingresar" className="boton boton--chico">
+                  Ingresar
+                </Link>
+                <Link href="/registro" className="boton boton--secundario boton--chico">
+                  Crear cuenta
+                </Link>
+              </div>
+            </div>
+          )}
           {desborde && (
             <p className={e.error} role="status">
               No cabe en una hoja: sobran unas {desborde.lineas} {desborde.lineas === 1 ? "línea" : "líneas"}. Acorta el perfil, los
@@ -195,6 +249,7 @@ export function ConstructorCV({
         <Seccion titulo={cv.titulos.publicaciones || "Publicaciones"}>
           <EditorPublicaciones {...editor} />
         </Seccion>
+        <Historial cv={cv} conCuenta={!!cuenta} restaurar={setCv} />
         <Seccion titulo="Títulos de las secciones">
           <EditorTitulos {...editor} />
         </Seccion>

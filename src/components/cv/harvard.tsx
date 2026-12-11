@@ -98,9 +98,10 @@ function bloques(cv: DatosCV): Bloque[] {
     b.push({ clave: "perfil", clase: "", contenido: <Justificado texto={cv.perfil.trim()} ancho={ANCHO_TEXTO} /> });
   }
 
-  if (cv.educacion.length) {
+  const estudios = cv.educacion.filter((x) => x.institucion.trim() || x.titulo.trim());
+  if (estudios.length) {
     titulo("t-edu", cv.titulos.educacion);
-    for (const x of cv.educacion) {
+    for (const x of estudios) {
       b.push({
         clave: `${x.id}-1`,
         clase: `${e.fila} ${e.filaEdu}`,
@@ -136,9 +137,10 @@ function bloques(cv: DatosCV): Bloque[] {
     }
   }
 
-  if (cv.experiencia.length) {
+  const empleos = cv.experiencia.filter((x) => x.empresa.trim() || x.cargo.trim());
+  if (empleos.length) {
     titulo("t-exp", cv.titulos.experiencia);
-    for (const x of cv.experiencia) {
+    for (const x of empleos) {
       b.push({
         clave: `${x.id}-1`,
         clase: e.fila,
