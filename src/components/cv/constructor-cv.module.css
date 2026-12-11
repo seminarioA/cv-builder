@@ -54,6 +54,37 @@
   margin-left: auto;
 }
 
+/* Nombre del documento: sin borde hasta que se pasa el cursor o se edita, como en Google Docs. */
+.nombreDoc {
+  min-width: 0;
+  max-width: 36vw;
+  height: 32px;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--tinta);
+  font: inherit;
+  font-size: var(--t-m);
+  text-overflow: ellipsis;
+}
+
+.nombreDoc:hover {
+  border-color: var(--linea);
+}
+
+.nombreDoc:focus {
+  border-color: var(--azul);
+  outline: none;
+  text-overflow: clip;
+}
+
+@media (max-width: 860px) {
+  .nombreDoc {
+    flex: 1;
+    max-width: none;
+  }
+}
+
 .pestanas {
   display: none;
 }

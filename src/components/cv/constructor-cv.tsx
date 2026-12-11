@@ -23,6 +23,7 @@ import { pedirDescarga } from "./servidor";
 import { useBorrador } from "./borrador";
 import { useAutoguardado } from "./autoguardado";
 import { ClaudeConsola } from "./claude-consola";
+import { NombreDocumento } from "./nombre-documento";
 import { useHistorial } from "./historial";
 import { Compartir } from "./compartir";
 import { Consola } from "./consola";
@@ -152,6 +153,7 @@ export function ConstructorCV({
         <Link href="/" className={e.marca} aria-label="Leaf, de Los Andes Labs">
           <MarcaLeaf />
         </Link>
+        <NombreDocumento cv={cv} cambiar={(v) => set("nombreDocumento", v)} />
         <div className={e.pestanas} role="tablist" aria-label="Mostrar">
           <button type="button" role="tab" aria-selected={vista === "datos"} onClick={() => setVista("datos")}>
             Datos

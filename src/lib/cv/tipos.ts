@@ -58,6 +58,7 @@ export type DatosCV = {
   nombres: string;
   apellidos: string;
   enlaceNombre: string; // p. ej. LinkedIn; el nombre del documento enlaza aquí
+  nombreDocumento: string; // nombre del archivo; vacío = el automático («CV - Apellidos Nombre»)
   correo: string;
   telefono: string;
   perfil: string;
@@ -75,6 +76,12 @@ export const TITULOS_POR_DEFECTO: Titulos = {
   experiencia: "Experiencia",
   publicaciones: "Publicaciones",
 };
+
+// Nombre automático del documento: «CV - Apellidos Primer-nombre» (sin datos, solo «CV»).
+export function nombreDocumentoAutomatico(cv: { nombres: string; apellidos: string }): string {
+  const nombre = [cv.apellidos.trim(), cv.nombres.trim().split(/\s+/)[0]].filter(Boolean).join(" ");
+  return nombre ? `CV - ${nombre}` : "CV";
+}
 
 // Nombre completo tal como sale en el CV y en el nombre del archivo.
 export function nombreCompleto(cv: { nombres: string; apellidos: string }): string {
@@ -115,6 +122,7 @@ export const CV_VACIO: DatosCV = {
   nombres: "",
   apellidos: "",
   enlaceNombre: "",
+  nombreDocumento: "",
   correo: "",
   telefono: "",
   perfil: "",
@@ -167,6 +175,7 @@ export function normalizarCV(x: unknown): DatosCV {
     // Datos de antes de separar nombres y apellidos: el nombre completo se divide.
     ...(texto(o.nombres) || texto(o.apellidos) ? { nombres: texto(o.nombres), apellidos: texto(o.apellidos) } : dividirNombre(texto(o.nombre))),
     enlaceNombre: texto(o.enlaceNombre),
+    nombreDocumento: texto(o.nombreDocumento).slice(0, 120),
     correo: texto(o.correo),
     telefono: conCodigo(texto(o.telefono)),
     perfil: texto(o.perfil),

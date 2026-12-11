@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { crc32, escribirZip, leerZip } from "../src/lib/cv/zip.ts";
 import { documentoHarvard } from "../src/lib/cv/harvard-docx.ts";
-import { armarDocx, plantilla } from "../src/lib/cv/plantillas.ts";
+import { armarDocx, nombreArchivo, plantilla } from "../src/lib/cv/plantillas.ts";
 import { CV_VACIO, dividirNombre, normalizarCV, type DatosCV } from "../src/lib/cv/tipos.ts";
 import { importarDocx, leerEmpresa, leerFechasMes, leerUbicacion } from "../src/lib/cv/importar-docx.ts";
 import { duracion, fechasEducacion, fechasExperiencia } from "../src/lib/cv/fechas.ts";
@@ -134,4 +134,11 @@ test("cv: nombres y apellidos por separado; los datos antiguos se dividen", () =
   assert.equal(viejo.nombres, "María Fernanda");
   assert.equal(viejo.apellidos, "Quispe Rojas");
   assert.match(documentoHarvard(CV_EJEMPLO).documento, /<w:t>María Quispe<\/w:t>/);
+});
+
+test("cv: nombre del documento, automático y editado", () => {
+  const cv = normalizarCV({ nombres: "Alejandro Valentino", apellidos: "Seminario Medina" });
+  assert.equal(nombreArchivo(cv, "pdf"), "CV - Seminario Medina Alejandro.pdf");
+  assert.equal(nombreArchivo({ ...cv, nombreDocumento: "Mi CV: versión 2" }, "docx"), "Mi CV versión 2.docx");
+  assert.equal(nombreArchivo(CV_VACIO, "pdf"), "CV.pdf");
 });
