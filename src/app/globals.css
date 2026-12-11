@@ -323,3 +323,14 @@ select {
 .campo select,
 select { padding-right: 30px; }
 select:disabled { opacity: 0.6; }
+
+/* Campos con sugerencias (<datalist>): la misma flecha de los desplegables en lugar del
+   triángulo del navegador, que queda invisible encima para que siga abriendo la lista. */
+.campo input[list] {
+  padding-right: 30px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%231c2fae' stroke-width='1.5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+}
+input[list]::-webkit-calendar-picker-indicator { opacity: 0; }
+input[list]::-webkit-list-button { opacity: 0; }

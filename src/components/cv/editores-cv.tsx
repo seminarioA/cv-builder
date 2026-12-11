@@ -325,7 +325,7 @@ export function EditorEducacion({ cv, set }: Editor) {
               valor={x.institucion}
               cambiar={(v) => s({ institucion: v })}
               lista="cv-instituciones"
-              placeholder="Busca por nombre o sigla: San Marcos, PUCP, SENATI…"
+              placeholder="Busca por nombre o sigla: San Marcos, PUCP, UPC…"
             />
             <Campo
               etiqueta="Carrera o grado"

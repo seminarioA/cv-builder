@@ -1,21 +1,18 @@
-// La hoja de Leaf, dibujada solo con líneas (como los emblemas del sitio de Los Andes Labs).
-const CONTORNO = "M60 8 C104 32 108 80 60 112 C12 80 16 32 60 8 Z";
+// El logo de Leaf: una hoja maciza que la nervadura parte en cuatro piezas.
+const PIEZAS = [
+  "M46 7 C29 17 15 31 11 50 C23 52 36 58 46 68 Z",
+  "M54 7 C71 17 85 31 89 50 C77 52 64 58 54 68 Z",
+  "M10 60 C11 82 25 97 46 101 L46 78 C36 69 23 62 10 60 Z",
+  "M90 60 C89 82 75 97 54 101 L54 78 C64 69 77 62 90 60 Z",
+];
 
-export function Hoja({ tamano = 24, grosor = 5, nervios = true }: { tamano?: number; grosor?: number; nervios?: boolean }) {
+export function Hoja({ tamano = 24 }: { tamano?: number }) {
   return (
-    <svg width={tamano} height={tamano} viewBox="0 0 120 132" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" strokeWidth={grosor} strokeLinecap="round" strokeLinejoin="round">
-      <path d={CONTORNO} />
-      <path d="M60 26 L60 128" />
-      {nervios && (
-        <>
-          <path d="M60 46 C70 44 77 39 81 33" />
-          <path d="M60 46 C50 44 43 39 39 33" />
-          <path d="M60 66 C73 64 84 58 90 49" />
-          <path d="M60 66 C47 64 36 58 30 49" />
-          <path d="M60 86 C71 85 80 80 86 73" />
-          <path d="M60 86 C49 85 40 80 34 73" />
-        </>
-      )}
+    <svg width={tamano} height={tamano} viewBox="0 0 100 122" aria-hidden="true" focusable="false" fill="currentColor" stroke="currentColor" strokeWidth={3} strokeLinejoin="round">
+      {PIEZAS.map((d) => (
+        <path key={d} d={d} />
+      ))}
+      <path d="M50 102 L50 116" fill="none" strokeWidth={8} strokeLinecap="round" />
     </svg>
   );
 }
