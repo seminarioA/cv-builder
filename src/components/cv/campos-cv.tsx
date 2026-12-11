@@ -352,7 +352,7 @@ export function FilaHabilidad({
       {!blanda && (
         <input
           aria-label="Detalle"
-          placeholder="Herramientas o detalle: FastAPI, pandas, Pytest…"
+          placeholder="Herramientas o detalle (opcional)"
           value={h.detalle}
           onChange={(ev) => cambiar({ detalle: ev.target.value })}
         />

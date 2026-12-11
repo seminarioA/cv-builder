@@ -20,7 +20,7 @@ import {
   type Publicacion,
   type Titulos,
 } from "@/lib/cv/tipos";
-import { guardarDatos } from "./servidor";
+import type { EstadoGuardado } from "./autoguardado";
 import e from "./constructor-cv.module.css";
 
 export type Editor = {
@@ -28,54 +28,12 @@ export type Editor = {
   set: <K extends keyof DatosCV>(k: K, v: DatosCV[K]) => void;
 };
 
-export type EstadoGuardado = "" | "guardando" | "guardado" | "error";
-
-// Guarda en la cuenta un momento después del último cambio. Devuelve el estado para mostrarlo.
-export function useAutoguardado(cv: DatosCV, extra: { paso?: number; plantilla?: string }, listo = true) {
-  const [estado, setEstado] = useState<EstadoGuardado>("");
-  // Lo que ya está en la cuenta: si no cambió nada, no se guarda.
-  const guardado = useRef(JSON.stringify({ cv, ...extra }));
-  const ultimo = useRef<{
-    datos: DatosCV;
-    paso?: number;
-    plantilla?: string;
-  } | null>(null);
-  useEffect(() => {
-    if (!listo) return;
-    const ahora = JSON.stringify({ cv, ...extra });
-    if (ahora === guardado.current) return;
-    guardado.current = ahora;
-    setEstado("guardando");
-    ultimo.current = { datos: cv, ...extra };
-    const t = setTimeout(async () => {
-      const r = await guardarDatos({ datos: cv, ...extra }).catch(() => ({
-        ok: false,
-      }));
-      setEstado(r.ok ? "guardado" : "error");
-      ultimo.current = null;
-    }, 700);
-    return () => clearTimeout(t);
-    // extra se compara por valor
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [cv, extra.paso, extra.plantilla, listo]);
-
-  // Si cierra la pestaña antes de que se guarde, se intenta igual.
-  useEffect(() => {
-    const salir = () => {
-      if (ultimo.current) void guardarDatos(ultimo.current, true).catch(() => {});
-    };
-    window.addEventListener("pagehide", salir);
-    return () => window.removeEventListener("pagehide", salir);
-  }, []);
-  return estado;
-}
-
 export function TextoGuardado({ estado }: { estado: EstadoGuardado }) {
   if (!estado) return null;
   const t = {
     guardando: "Guardando…",
     guardado: "Guardado",
-    error: "No se pudo guardar. Recarga la página.",
+    error: "Sin guardar todavía. Queda en este navegador y se reintenta.",
   }[estado];
   return (
     <span className={e.estado} role="status" data-estado={estado}>
@@ -278,15 +236,15 @@ export function EditorDatos({ cv, set }: Editor) {
   return (
     <>
       <div className={e.dosCampos}>
-        <Campo etiqueta="Nombres" valor={cv.nombres} cambiar={(v) => set("nombres", v)} placeholder="Alejandro Valentino" />
-        <Campo etiqueta="Apellidos" valor={cv.apellidos} cambiar={(v) => set("apellidos", v)} placeholder="Seminario Medina" />
+        <Campo etiqueta="Nombres" valor={cv.nombres} cambiar={(v) => set("nombres", v)} placeholder="María Elena" />
+        <Campo etiqueta="Apellidos" valor={cv.apellidos} cambiar={(v) => set("apellidos", v)} placeholder="Pérez García" />
       </div>
       <Campo
         etiqueta="LinkedIn"
         tipo="url"
         valor={cv.enlaceNombre}
         cambiar={(v) => set("enlaceNombre", v)}
-        placeholder="https://www.linkedin.com/in/…"
+        placeholder="https://www.linkedin.com/in/tu-usuario"
         pista="Sale abreviado debajo de tu nombre, y tu nombre abre este enlace."
       />
       <Campo etiqueta="Correo" tipo="email" valor={cv.correo} cambiar={(v) => set("correo", v)} />
@@ -324,13 +282,13 @@ export function EditorEducacion({ cv, set }: Editor) {
               valor={x.institucion}
               cambiar={(v) => s({ institucion: v })}
               lista="cv-instituciones"
-              placeholder="Busca por nombre o sigla: San Marcos, PUCP, UPC…"
+              placeholder="Nombre o sigla de tu universidad"
             />
             <Campo
               etiqueta="Carrera o grado"
               valor={x.titulo}
               cambiar={(v) => s({ titulo: v })}
-              placeholder="Ingeniería de Sistemas, 9no Semestre"
+              placeholder="Administración, 8.º ciclo"
             />
             <Lugar ciudad={x.ciudad} pais={x.pais} cambiar={(v) => s(v)} />
             <IntervaloAños x={x} cambiar={(v) => s(v)} />
@@ -428,7 +386,7 @@ export function EditorExperiencia({ cv, set }: Editor) {
                 etiqueta="RUC (opcional)"
                 valor={x.ruc}
                 cambiar={(v) => s({ ruc: v.replace(/[^\d-]/g, "").slice(0, 13) })}
-                placeholder="20123456789"
+                placeholder="11 dígitos"
                 modo="numeric"
               />
             </div>

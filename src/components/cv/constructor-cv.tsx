@@ -15,13 +15,13 @@ import {
   EditorPublicaciones,
   EditorTitulos,
   TextoGuardado,
-  useAutoguardado,
 } from "./editores-cv";
 import { armarDocx, nombreArchivo, PLANTILLAS, plantilla, type IdPlantilla } from "@/lib/cv/plantillas";
 import type { DatosCV } from "@/lib/cv/tipos";
 import { salir } from "@/app/acciones";
 import { pedirDescarga } from "./servidor";
 import { useBorrador } from "./borrador";
+import { useAutoguardado } from "./autoguardado";
 import { useHistorial } from "./historial";
 import { Flecha } from "./flechas";
 import { Historial } from "./versiones";
@@ -62,7 +62,7 @@ export function ConstructorCV({
   const [desborde, setDesborde] = useState<Desborde>(null);
   const bloqueo = desborde ? "Tu CV no cabe en una hoja. Acorta el texto para descargarlo." : undefined;
   const marco = useRef<HTMLDivElement>(null);
-  const estado = useAutoguardado(cv, { plantilla: idPlantilla }, !!cuenta);
+  const estado = useAutoguardado(cv, { plantilla: idPlantilla }, cuenta && { correo: cuenta.correo, recuperar: setCv });
   useBorrador(cv, setCv, !cuenta);
   const historial = useHistorial(cv, setCv);
   const [quedan, setQuedan] = useState(restantes ?? 0);

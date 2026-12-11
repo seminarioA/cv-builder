@@ -13,10 +13,10 @@ import {
   EditorPerfil,
   EditorPublicaciones,
   TextoGuardado,
-  useAutoguardado,
   type Editor,
 } from "./editores-cv";
 import { useBorrador } from "./borrador";
+import { useAutoguardado } from "./autoguardado";
 import { useHistorial } from "./historial";
 import { Flecha } from "./flechas";
 import { importarDocx } from "@/lib/cv/importar-docx";
@@ -70,7 +70,7 @@ export function FormularioPasos({
   const [direccion, setDireccion] = useState<"adelante" | "atras" | null>(null);
   const archivo = useRef<HTMLInputElement>(null);
   const titulo = useRef<HTMLHeadingElement>(null);
-  const estado = useAutoguardado(cv, { paso });
+  const estado = useAutoguardado(cv, { paso }, { correo: cuenta.correo, recuperar: setCv });
   useBorrador(cv, setCv, false);
   const historial = useHistorial(cv, setCv);
 

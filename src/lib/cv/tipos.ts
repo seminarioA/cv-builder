@@ -98,8 +98,8 @@ export function conCodigo(telefono: string): string {
   return /^9\d{8}$/.test(t.replace(/[\s-]/g, "")) ? `+51 ${t}` : t;
 }
 
-// «Alejandro Valentino Seminario Medina» → nombres «Alejandro Valentino», apellidos
-// «Seminario Medina». En español van dos apellidos al final; con dos palabras, una y una.
+// «María Elena Pérez García» → nombres «María Elena», apellidos
+// «Pérez García». En español van dos apellidos al final; con dos palabras, una y una.
 export function dividirNombre(completo: string): { nombres: string; apellidos: string } {
   const p = completo.trim().split(/\s+/).filter(Boolean);
   if (p.length <= 1) return { nombres: p[0] ?? "", apellidos: "" };
