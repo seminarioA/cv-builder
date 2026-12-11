@@ -2,8 +2,8 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
-  // Se sirve en losandeslabs.com/cv-builder: Caddy manda esa ruta a este contenedor.
-  basePath: "/cv-builder",
+  // Leaf se sirve en losandeslabs.com/leaf: Caddy manda esa ruta a este contenedor.
+  basePath: "/leaf",
   // La imagen de Docker copia solo lo que el servidor necesita.
   output: "standalone",
   async headers() {

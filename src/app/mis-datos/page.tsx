@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { FormularioPasos } from "@/components/cv/formulario-pasos";
 import { cuentaActual, leerDatos } from "@/lib/servidor/cuentas-cv";
 
-export const metadata: Metadata = { title: "Mis datos · CV Builder", robots: { index: false } };
+export const metadata: Metadata = { title: "Mis datos · Leaf", robots: { index: false } };
 export const dynamic = "force-dynamic";
 
 export default async function MisDatos() {

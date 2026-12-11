@@ -3,8 +3,9 @@
 // previa de la plantilla a la derecha. Los datos son los mismos de «Mis datos».
 import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Logo } from "@/components/logo";
+import { MarcaLeaf } from "@/components/leaf/marca";
 import { VistaHarvard, type Desborde } from "./harvard";
+import { Cargando } from "@/components/leaf/cargando";
 import {
   EditorDatos,
   EditorEducacion,
@@ -46,6 +47,8 @@ export function ConstructorCV({
   const [vista, setVista] = useState<"datos" | "vista">("datos");
   const [escala, setEscala] = useState(0.6);
   const [ocupado, setOcupado] = useState(false);
+  // Al abrir, la hoja cae mientras las fuentes cargan y la vista previa corta sus líneas.
+  const [abriendo, setAbriendo] = useState(true);
   const [aviso, setAviso] = useState("");
   // El CV es de una sola hoja: si el contenido no cabe, no se descarga (saldría en dos).
   const [desborde, setDesborde] = useState<Desborde>(null);
@@ -63,6 +66,15 @@ export function ConstructorCV({
     return () => ro.disconnect();
   }, []);
 
+  useEffect(() => {
+    let vivo = true;
+    const minimo = new Promise((ok) => setTimeout(ok, 900));
+    Promise.all([document.fonts?.ready, minimo]).then(() => vivo && setAbriendo(false));
+    return () => {
+      vivo = false;
+    };
+  }, []);
+
   const set = <K extends keyof DatosCV>(k: K, v: DatosCV[K]) => setCv((c) => ({ ...c, [k]: v }));
   const p = plantilla(idPlantilla);
   const editor = { cv, set };
@@ -70,6 +82,8 @@ export function ConstructorCV({
   async function descargarWord() {
     setOcupado(true);
     setAviso("");
+    // El archivo se arma al instante: la hoja alcanza a caer antes de entregarlo.
+    await new Promise((ok) => setTimeout(ok, 900));
     try {
       const r = await fetch(p.base);
       if (!r.ok) throw new Error();
@@ -99,10 +113,10 @@ export function ConstructorCV({
 
   return (
     <div className={e.app} data-vista={vista}>
+      {(abriendo || ocupado) && <Cargando sobre texto={ocupado ? "Armando tu Word…" : "Abriendo tu CV…"} />}
       <header className={e.barra}>
-        <Link href="/" className={e.marca} aria-label="CV Builder">
-          <Logo tamano={24} />
-          <span>CV Builder</span>
+        <Link href="/" className={e.marca} aria-label="Leaf, de Los Andes Labs">
+          <MarcaLeaf />
         </Link>
         <div className={e.pestanas} role="tablist" aria-label="Mostrar">
           <button type="button" role="tab" aria-selected={vista === "datos"} onClick={() => setVista("datos")}>

@@ -1,8 +1,10 @@
-# CV Builder · Los Andes Labs
+# Leaf · Los Andes Labs
+
+Antes «CV Builder».
 
 Arma tu CV con plantillas profesionales: cargas tus datos una vez (o los importas desde tu CV en Word) y ves la vista previa en vivo. Se descarga en Word (.docx) o PDF.
 
-En producción: **https://losandeslabs.com/cv-builder**
+En producción: **https://losandeslabs.com/leaf**
 
 ## Qué hace
 
@@ -15,7 +17,7 @@ En producción: **https://losandeslabs.com/cv-builder**
 ```bash
 npm install
 cp .env.example .env.local   # DATABASE_URL de un PostgreSQL local
-npm run dev                  # http://localhost:3000/cv-builder
+npm run dev                  # http://localhost:3000/leaf
 npm test
 ```
 
@@ -28,7 +30,7 @@ Cada push a `main` valida, compila la imagen, la prueba contra PostgreSQL y la p
 - `ghcr.io/seminarioa/cv-builder:main`
 - `ghcr.io/seminarioa/cv-builder:sha-<commit>`
 
-En el VPS corre como un contenedor más, junto a su propia base PostgreSQL; Caddy le manda la ruta `/cv-builder` del dominio. La configuración del VPS vive en el repositorio de infraestructura de Los Andes Labs. Si este repo tiene el secreto `DESPLIEGUE_TOKEN`, al publicar una imagen se pide el despliegue automáticamente.
+En el VPS corre como un contenedor más, junto a su propia base PostgreSQL; Caddy le manda la ruta `/leaf` del dominio. La configuración del VPS vive en el repositorio de infraestructura de Los Andes Labs. Si este repo tiene el secreto `DESPLIEGUE_TOKEN`, al publicar una imagen se pide el despliegue automáticamente.
 
 Variables del contenedor: `DATABASE_URL` (obligatoria).
 

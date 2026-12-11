@@ -8,8 +8,8 @@ import { cuentaActual, leerDatos } from "@/lib/servidor/cuentas-cv";
 const tinos = Tinos({ subsets: ["latin", "latin-ext"], weight: ["400", "700"], variable: "--fuente-tinos", display: "block" });
 
 export const metadata: Metadata = {
-  title: "CV Builder",
-  description: "Arma tu CV con plantillas profesionales y descárgalo en Word o PDF.",
+  title: "Leaf",
+  description: "Arma tu CV en formato Harvard y descárgalo en Word o PDF.",
 };
 
 export const dynamic = "force-dynamic";

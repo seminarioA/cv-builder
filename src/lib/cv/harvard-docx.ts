@@ -170,7 +170,7 @@ export function documentoHarvard(cv: DatosCV): { documento: string; relaciones: 
       const enlace = x.enlace.trim();
       if (enlace) {
         const id = rel.agregar(enlace);
-        runs += `<w:hyperlink r:id="${id}" w:history="1"><w:r><w:rPr><w:rStyle w:val="Hipervnculo"/></w:rPr>${t(enlace)}</w:r></w:hyperlink>`;
+        runs += `<w:hyperlink r:id="${id}" w:history="1"><w:r><w:rPr><w:rStyle w:val="Hipervnculo"/><w:color w:val="000000"/></w:rPr>${t(enlace)}</w:r></w:hyperlink>`;
       }
       // Como en el original: alineadas a la izquierda, no justificadas.
       p({

@@ -7,7 +7,7 @@ imagen="$1"
 red="prueba-$$"
 db="prueba-db-$$"
 app="prueba-app-$$"
-url="http://127.0.0.1:3000/cv-builder"
+url="http://127.0.0.1:3000/leaf"
 
 limpiar() {
   docker rm -f "$app" "$db" >/dev/null 2>&1 || true
@@ -47,7 +47,7 @@ done
 # Sin sesión, el CV builder manda a ingresar.
 destino="$(curl -s -o /dev/null -w '%{redirect_url}' "$url")"
 echo "/ → $destino"
-case "$destino" in */cv-builder/ingresar*) ;; *) exit 1 ;; esac
+case "$destino" in */leaf/ingresar*) ;; *) exit 1 ;; esac
 
 # Las tablas existen.
 docker exec "$db" psql -U cv -d cv -tAc "select count(*) from information_schema.tables where table_name in ('cuentas_cv','sesiones_cv','datos_cv')" | grep -qx 3

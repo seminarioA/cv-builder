@@ -115,8 +115,9 @@
   text-align: left;
 }
 
+/* Monocromático: los enlaces van en negro, solo subrayados. */
 .enlace {
-  color: #0000ff;
+  color: #000;
   text-decoration: underline;
   text-decoration-thickness: from-font;
 }

@@ -4,7 +4,7 @@ import { MarcoIngreso } from "@/components/marco-ingreso";
 import { FormularioRegistroCV } from "@/components/cv/formularios-cuenta";
 import { cuentaActual } from "@/lib/servidor/cuentas-cv";
 
-export const metadata: Metadata = { title: "Crear cuenta · CV Builder", robots: { index: false } };
+export const metadata: Metadata = { title: "Crear cuenta · Leaf", robots: { index: false } };
 export const dynamic = "force-dynamic";
 
 export default async function RegistroCV() {

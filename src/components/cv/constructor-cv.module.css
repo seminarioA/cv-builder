@@ -1,8 +1,6 @@
-/* CV builder: barra arriba, datos a la izquierda y vista previa a la derecha.
-   En pantallas angostas, pestañas para pasar de los datos a la vista previa.
-   Estilo del sitio de Los Andes Labs (al modo de Apple): fondo gris muy claro, tarjetas
-   blancas sin borde con esquinas amplias, barra translúcida con desenfoque, botones en
-   píldora, controles segmentados y la tipografía del sistema (SF en Apple). */
+/* Leaf: barra arriba, datos a la izquierda y vista previa a la derecha. En pantallas angostas,
+   pestañas para pasar de los datos a la vista previa. Estilo de Los Andes Labs: azul sobre crema,
+   líneas finas y bordes rectos. */
 .app,
 .asistente {
   --capa-0: var(--fondo-alt);
@@ -136,7 +134,7 @@
   display: grid;
   gap: 10px;
   padding: 14px;
-  border-radius: 14px;
+  border-radius: 0;
   background: var(--capa-hundida);
 }
 
@@ -200,7 +198,7 @@
   grid-template-columns: auto 1fr;
   column-gap: 10px;
   padding: 14px;
-  border-radius: 14px;
+  border-radius: 0;
   background: var(--capa-hundida);
   cursor: pointer;
 }
@@ -361,7 +359,7 @@
   width: 100%;
   padding: 8px 12px;
   border: 0;
-  border-radius: 980px;
+  border-radius: 0;
   background: transparent;
   color: var(--tenue);
   font: inherit;
@@ -578,7 +576,7 @@
 .habilidad {
   gap: 6px;
   padding: 8px;
-  border-radius: 14px;
+  border-radius: 0;
   background: var(--capa-1);
 }
 
@@ -621,14 +619,14 @@
     order: 3;
     width: 100%;
     padding: 2px;
-    border-radius: 10px;
+    border-radius: 0;
     background: var(--capa-hundida);
   }
   .pestanas button {
     flex: 1;
     min-height: 34px;
     border: 0;
-    border-radius: 8px;
+    border-radius: 0;
     background: transparent;
     color: var(--tinta);
     font: inherit;
@@ -685,6 +683,7 @@
     display: block !important;
     overflow: visible;
     background: none;
+    border: 0;
   }
   .paginas {
     display: block;

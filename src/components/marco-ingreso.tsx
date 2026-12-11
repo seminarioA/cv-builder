@@ -1,6 +1,6 @@
 "use client";
 import { useFormStatus } from "react-dom";
-import { Logo } from "@/components/logo";
+import { MarcaLeaf } from "@/components/leaf/marca";
 
 /** Marco de las pantallas de ingreso y registro: marca, título y contenido. */
 export function MarcoIngreso({ titulo, bajada, children }: { titulo: string; bajada: string; children: React.ReactNode }) {
@@ -8,8 +8,7 @@ export function MarcoIngreso({ titulo, bajada, children }: { titulo: string; baj
     <main id="contenido" className="panel-ingreso">
       <div className="ingreso">
         <div className="ingreso__marca">
-          <Logo tamano={32} />
-          <span>Los Andes Labs · CV Builder</span>
+          <MarcaLeaf grande />
         </div>
         <div className="formulario ingreso__tarjeta">
           <header className="ingreso__cabeza">

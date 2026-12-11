@@ -4,7 +4,7 @@ import { MarcoIngreso } from "@/components/marco-ingreso";
 import { FormularioIngresoCV } from "@/components/cv/formularios-cuenta";
 import { cuentaActual } from "@/lib/servidor/cuentas-cv";
 
-export const metadata: Metadata = { title: "Ingresar · CV Builder", robots: { index: false } };
+export const metadata: Metadata = { title: "Ingresar · Leaf", robots: { index: false } };
 export const dynamic = "force-dynamic";
 
 export default async function IngresarCV({ searchParams }: { searchParams: Promise<{ siguiente?: string }> }) {
@@ -12,7 +12,7 @@ export default async function IngresarCV({ searchParams }: { searchParams: Promi
   const destino = siguiente && /^\/[a-z-]*$/.test(siguiente) ? siguiente : "/";
   if (await cuentaActual()) redirect(destino);
   return (
-    <MarcoIngreso titulo="Ingresa a CV Builder" bajada="Tus datos se guardan en tu cuenta y arman tu CV.">
+    <MarcoIngreso titulo="Ingresa a Leaf" bajada="Tus datos se guardan en tu cuenta y arman tu CV.">
       <FormularioIngresoCV siguiente={destino} />
     </MarcoIngreso>
   );

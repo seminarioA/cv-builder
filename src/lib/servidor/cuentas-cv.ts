@@ -26,7 +26,7 @@ async function abrirSesion(cuentaId: number) {
     httpOnly: true,
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",
-    path: "/cv-builder",
+    path: "/leaf",
     expires: expira,
   });
 }
@@ -60,7 +60,7 @@ export async function cerrarSesionCuenta() {
   const jar = await cookies();
   const token = jar.get(COOKIE)?.value;
   if (token) await consultar("delete from sesiones_cv where token_hash = $1", [hashToken(token)]);
-  jar.delete({ name: COOKIE, path: "/cv-builder" });
+  jar.delete({ name: COOKIE, path: "/leaf" });
 }
 
 export const cuentaActual = cache(async (): Promise<CuentaCV | null> => {

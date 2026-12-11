@@ -1,27 +1,31 @@
-/* Estilos base del CV builder (tomados del sitio de Los Andes Labs): colores, capas,
-   botones, campos y pantallas de ingreso. Lo propio de cada pantalla va en sus .module.css. */
+/* Estilos base de Leaf, con la identidad de Los Andes Labs: azul sobre crema, títulos en Bodoni,
+   texto en Inter Tight y bordes rectos. Lo propio de cada pantalla va en sus .module.css. */
 :root {
-  --fondo: #ffffff;
-  --fondo-alt: #f5f5f7;
-  --superficie: #ffffff;
-  --tinta: #1d1d1f;
-  --tenue: #6e6e73;
-  --linea: #d2d2d7;
-  --linea-control: #86868b;
-  --acento: #0066cc;
-  --boton: #0066cc;
-  --boton-hover: #0058b0;
-  --acento-tinta: #ffffff;
-  --acento-suave: #e8f2fd;
-  --alerta: #d70015;
-  --alerta-suave: #fff1f2;
-  --exito: #1e7d32;
-  --exito-suave: #eef8f0;
-  --foco: #0066cc;
-  --sombra: 0 2px 12px rgba(0, 0, 0, 0.06);
+  --azul: #1c2fae;
+  --azul-hondo: #15238a;
+  --crema: #f1ead8;
+  --crema-hondo: #e7dec6;
+  --fondo: var(--crema);
+  --fondo-alt: var(--crema-hondo);
+  --superficie: #f8f3e6;
+  --tinta: #1c2fae;
+  --tenue: #4a579f;
+  --linea: rgba(28, 47, 174, 0.28);
+  --linea-control: rgba(28, 47, 174, 0.62);
+  --acento: var(--azul);
+  --boton: var(--azul);
+  --boton-hover: var(--azul-hondo);
+  --acento-tinta: var(--crema);
+  --acento-suave: rgba(28, 47, 174, 0.1);
+  --alerta: #a1161f;
+  --alerta-suave: #f4dcd3;
+  --exito: #1f5c33;
+  --exito-suave: #e2e8d2;
+  --foco: var(--azul);
+  --sombra: none;
 
-  --f-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
-  --f-texto: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --f-display: var(--f-titulos), "Bodoni 72", Didot, Georgia, serif;
+  --f-texto: var(--f-grotesca), system-ui, sans-serif;
 
   --t-xs: 0.8125rem;
   --t-s: 0.9375rem;
@@ -30,57 +34,12 @@
   --t-xl: clamp(2rem, 1.4rem + 2.2vw, 3rem);
   --t-xxl: clamp(2.5rem, 1.6rem + 3.6vw, 4.5rem);
 
-  --radio: 12px;
-  --radio-tarjeta: 18px;
+  --radio: 0px;
+  --radio-tarjeta: 0px;
   --ancho: 1024px;
   --gutter-izq: max(16px, env(safe-area-inset-left, 0px));
   --gutter-der: max(16px, env(safe-area-inset-right, 0px));
   color-scheme: light;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --fondo: #000000;
-    --fondo-alt: #101012;
-    --superficie: #1c1c1e;
-    --tinta: #f5f5f7;
-    --tenue: #a1a1a6;
-    --linea: #38383a;
-    --linea-control: #7c7c80;
-    --acento: #2997ff;
-    --boton: #0066cc;
-    --boton-hover: #0058b0;
-    --acento-tinta: #ffffff;
-    --acento-suave: #0d2540;
-    --alerta: #ff6961;
-    --alerta-suave: #2c1213;
-    --exito: #30d158;
-    --exito-suave: #0f2615;
-    --foco: #2997ff;
-    --sombra: none;
-    color-scheme: dark;
-  }
-}
-:root[data-theme="dark"] {
-  --fondo: #000000;
-  --fondo-alt: #101012;
-  --superficie: #1c1c1e;
-  --tinta: #f5f5f7;
-  --tenue: #a1a1a6;
-  --linea: #38383a;
-  --linea-control: #7c7c80;
-  --acento: #2997ff;
-  --boton: #0066cc;
-  --boton-hover: #0058b0;
-  --acento-tinta: #ffffff;
-  --acento-suave: #0d2540;
-  --alerta: #ff6961;
-  --alerta-suave: #2c1213;
-  --exito: #30d158;
-  --exito-suave: #0f2615;
-  --foco: #2997ff;
-  --sombra: none;
-  color-scheme: dark;
 }
 
 
@@ -143,8 +102,8 @@ h3 {
   text-wrap: balance;
   margin: 0;
 }
-h1 { font-size: var(--t-xxl); font-weight: 700; }
-h2 { font-size: var(--t-xl); font-weight: 700; }
+h1 { font-size: var(--t-xxl); font-weight: 500; letter-spacing: -0.01em; }
+h2 { font-size: var(--t-xl); font-weight: 500; }
 h3 { font-size: var(--t-l); font-weight: 600; }
 
 p { margin: 0; }
@@ -167,7 +126,7 @@ a {
   gap: 8px;
   min-height: 44px;
   padding: 10px 20px;
-  border-radius: 980px;
+  border-radius: 0;
   border: 1px solid var(--boton);
   background: var(--boton);
   color: var(--acento-tinta);
@@ -313,3 +272,41 @@ details[open] > :not(summary) { animation: desplegar 0.22s ease both; }
   *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 }
 .pista { font-size: var(--t-xs); color: var(--tenue); }
+
+/* Al imprimir (descarga en PDF) la hoja sale en blanco y negro, sin el crema del sitio. */
+@media print {
+  :root { --fondo: #fff; --fondo-alt: #fff; --superficie: #fff; }
+  html, body { background: #fff; }
+}
+
+/* ---------- Marca de Leaf ---------- */
+.marca-leaf { display: inline-flex; align-items: center; gap: 8px; color: var(--azul); }
+.marca-leaf__texto { display: grid; line-height: 1; }
+.marca-leaf strong { font-family: var(--f-display); font-weight: 500; font-size: 1.5rem; text-transform: uppercase; letter-spacing: 0.02em; }
+.marca-leaf small { margin-top: 4px; font-size: var(--t-xs); letter-spacing: 0.06em; text-transform: uppercase; }
+.marca-leaf--grande { gap: 12px; }
+.marca-leaf--grande strong { font-size: 2.4rem; }
+
+/* ---------- Carga: una hoja que cae ----------
+   La caída va en una capa y el vaivén en otra, así el recorrido se ve como en el aire. */
+.cargando { display: grid; place-content: center; justify-items: center; gap: 16px; min-height: 100dvh; color: var(--azul); }
+.cargando p { margin: 0; font-size: var(--t-s); letter-spacing: 0.04em; }
+.cargando--sobre { position: fixed; inset: 0; z-index: 20; min-height: 0; background: color-mix(in srgb, var(--crema) 94%, transparent); }
+.cargando__aire { position: relative; width: 180px; height: 190px; }
+.cargando__caida { position: absolute; left: 54px; top: 0; animation: hoja-caida 2.4s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite; }
+.cargando__vaiven { transform-origin: 50% 90%; animation: hoja-vaiven 1.2s ease-in-out infinite alternate; }
+.cargando__suelo { position: absolute; left: 40px; right: 40px; bottom: 4px; height: 1px; background: currentColor; }
+@keyframes hoja-caida {
+  0% { transform: translateY(-14px); opacity: 0; }
+  14% { opacity: 1; }
+  84% { opacity: 1; }
+  100% { transform: translateY(108px); opacity: 0; }
+}
+@keyframes hoja-vaiven {
+  from { transform: translateX(-34px) rotate(-38deg); }
+  to { transform: translateX(34px) rotate(38deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cargando__caida { top: 70px; }
+}
+@media print { .cargando { display: none; } }

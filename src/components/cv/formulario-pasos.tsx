@@ -4,7 +4,7 @@
 // quedó. También se puede rellenar desde un CV en Word (.docx).
 import Link from "next/link";
 import { useRef, useState } from "react";
-import { Logo } from "@/components/logo";
+import { MarcaLeaf } from "@/components/leaf/marca";
 import {
   EditorDatos,
   EditorEducacion,
@@ -18,6 +18,7 @@ import {
 } from "./editores-cv";
 import { importarDocx } from "@/lib/cv/importar-docx";
 import { silenciarEntradas } from "./animacion";
+import { Cargando } from "@/components/leaf/cargando";
 import type { DatosCV } from "@/lib/cv/tipos";
 import { salir } from "@/app/acciones";
 import e from "./constructor-cv.module.css";
@@ -85,6 +86,7 @@ export function FormularioPasos({
     setLeyendo(true);
     setAviso(null);
     try {
+      await new Promise((ok) => setTimeout(ok, 900));
       const nuevos = await importarDocx(new Uint8Array(await f.arrayBuffer()));
       if (!nuevos.nombres && !nuevos.experiencia.length && !nuevos.educacion.length) throw new Error();
       setCv(nuevos);
@@ -100,10 +102,10 @@ export function FormularioPasos({
   const actual = PASOS[paso];
   return (
     <div className={e.asistente}>
+      {leyendo && <Cargando sobre texto="Leyendo tu Word…" />}
       <header className={e.barra}>
-        <Link href="/" className={e.marca}>
-          <Logo tamano={24} />
-          <span>CV Builder</span>
+        <Link href="/" className={e.marca} aria-label="Leaf, de Los Andes Labs">
+          <MarcaLeaf />
         </Link>
         <div className={e.acciones}>
           <TextoGuardado estado={estado} />

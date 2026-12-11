@@ -1,4 +1,4 @@
-// Plantillas del CV builder. Cada una tiene una base .docx en public/plantillas (servida en /cv-builder/plantillas)
+// Plantillas del CV builder. Cada una tiene una base .docx en public/plantillas (servida en /leaf/plantillas)
 // (estilos, numeración y fuentes del original) y una función que arma su document.xml.
 // Para agregar una: su generador en src/lib/cv, su vista en src/components/cv y una entrada aquí.
 import { nombreCompleto, type DatosCV } from "./tipos.ts";
@@ -20,7 +20,7 @@ export const PLANTILLAS: Plantilla[] = [
     id: "harvard",
     nombre: "Formato Harvard",
     descripcion: "Clásica en Times New Roman, una columna, fechas a la derecha.",
-    base: "/cv-builder/plantillas/harvard.docx",
+    base: "/leaf/plantillas/harvard.docx",
     documento: documentoHarvard,
   },
 ];

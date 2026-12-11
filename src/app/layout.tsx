@@ -1,24 +1,26 @@
 import type { Metadata, Viewport } from "next";
+import { Bodoni_Moda, Inter_Tight } from "next/font/google";
 import "./globals.css";
 
+// Las mismas familias del sitio de Los Andes Labs.
+const didona = Bodoni_Moda({ subsets: ["latin", "latin-ext"], variable: "--f-titulos", display: "swap" });
+const grotesca = Inter_Tight({ subsets: ["latin", "latin-ext"], variable: "--f-grotesca", display: "swap" });
+
 export const metadata: Metadata = {
-  title: { default: "CV Builder", template: "%s · Los Andes Labs" },
-  description: "Arma tu CV con plantillas profesionales y descárgalo en Word o PDF.",
+  title: { default: "Leaf", template: "%s · Los Andes Labs" },
+  description: "Leaf arma tu currículum en formato Harvard y lo descarga en Word o PDF.",
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#000000" },
-  ],
+  themeColor: "#f1ead8",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="es-PE">
+    <html lang="es-PE" className={`${didona.variable} ${grotesca.variable}`}>
       {/* suppressHydrationWarning: extensiones del navegador agregan atributos al body. */}
       <body suppressHydrationWarning>{children}</body>
     </html>

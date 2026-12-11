@@ -11,7 +11,7 @@ export type EstadoCuenta = { estado: "inicial" | "error"; mensaje?: string; corr
 
 const t = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 // Solo rutas internas del CV builder, para que «siguiente» no sirva para redirigir afuera.
-// Son relativas a /cv-builder (el basePath lo agrega Next).
+// Son relativas a /leaf (el basePath lo agrega Next).
 const destino = (f: FormData) => {
   const s = t(f, "siguiente");
   return /^\/[a-z-]*$/.test(s) ? s : "/";
