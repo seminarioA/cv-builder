@@ -53,3 +53,10 @@ create table if not exists tokens_cv (
   usado timestamptz,
   expira timestamptz not null
 );
+-- Enlace público para que cualquiera previsualice un CV (solo lectura). El token es el enlace.
+create table if not exists cv_compartidos (
+  cuenta_id integer primary key references cuentas_cv(id) on delete cascade,
+  token text not null unique,
+  activo boolean not null default true,
+  creado timestamptz not null default now()
+);

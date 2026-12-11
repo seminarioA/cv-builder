@@ -1,13 +1,10 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { Tinos } from "next/font/google";
+import { tinos } from "./fuente-tinos";
 import { ConstructorCV } from "@/components/cv/constructor-cv";
 import { descargasRestantes } from "@/lib/servidor/descargas";
 import { CV_VACIO } from "@/lib/cv/tipos";
 import { cuentaActual, leerDatos } from "@/lib/servidor/cuentas-cv";
-
-// Tinos: mismas métricas que Times New Roman, para equipos que no la tienen instalada.
-const tinos = Tinos({ subsets: ["latin", "latin-ext"], weight: ["400", "700"], variable: "--fuente-tinos", display: "block" });
 
 export const metadata: Metadata = {
   title: "Leaf",

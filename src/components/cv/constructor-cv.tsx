@@ -23,6 +23,7 @@ import { pedirDescarga } from "./servidor";
 import { useBorrador } from "./borrador";
 import { useAutoguardado } from "./autoguardado";
 import { useHistorial } from "./historial";
+import { Compartir } from "./compartir";
 import { Consola } from "./consola";
 import { Flecha } from "./flechas";
 import { Historial } from "./versiones";
@@ -167,6 +168,7 @@ export function ConstructorCV({
             <Flecha rehacer />
           </button>
           <Historial cv={cv} conCuenta={!!cuenta} restaurar={setCv} />
+          {cuenta && <Compartir />}
           <button type="button" className="boton boton--secundario boton--chico" onClick={descargarPdf} disabled={!!desborde || agotado} title={bloqueo}>
             PDF
           </button>

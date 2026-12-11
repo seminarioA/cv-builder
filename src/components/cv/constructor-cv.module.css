@@ -1175,3 +1175,45 @@
     opacity: 0.15;
   }
 }
+
+/* Compartir: el enlace y sus botones. */
+.compartido {
+  display: grid;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.compartido input {
+  width: 100%;
+  font-size: var(--t-xs);
+}
+
+.compartidoBotones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Vista pública del CV compartido. */
+.publica {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-height: 100dvh;
+  background: color-mix(in srgb, var(--tinta) 4%, var(--fondo-alt));
+  color: var(--tinta);
+  font-family: var(--f-texto);
+}
+
+.barraPublica {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--linea);
+  background: var(--superficie);
+}
+
+.vistaPublica {
+  overflow: auto;
+}
