@@ -58,7 +58,7 @@ export type DatosCV = {
   nombres: string;
   apellidos: string;
   enlaceNombre: string; // p. ej. LinkedIn; el nombre del documento enlaza aquí
-  nombreDocumento: string; // nombre del archivo; vacío = el automático («CV - Apellidos Nombres»)
+  nombreDocumento: string; // nombre del archivo; vacío = el automático («CV - APELLIDOS NOMBRES»)
   correo: string;
   telefono: string;
   perfil: string;
@@ -77,9 +77,9 @@ export const TITULOS_POR_DEFECTO: Titulos = {
   publicaciones: "Publicaciones",
 };
 
-// Nombre automático del documento: «CV - Apellidos Nombres» (sin datos, solo «CV»).
+// Nombre automático del documento: «CV - APELLIDOS NOMBRES», en mayúsculas (sin datos, solo «CV»).
 export function nombreDocumentoAutomatico(cv: { nombres: string; apellidos: string }): string {
-  const nombre = [cv.apellidos.trim(), cv.nombres.trim()].filter(Boolean).join(" ");
+  const nombre = [cv.apellidos.trim(), cv.nombres.trim()].filter(Boolean).join(" ").toLocaleUpperCase("es");
   return nombre ? `CV - ${nombre}` : "CV";
 }
 

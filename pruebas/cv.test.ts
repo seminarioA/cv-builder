@@ -138,7 +138,7 @@ test("cv: nombres y apellidos por separado; los datos antiguos se dividen", () =
 
 test("cv: nombre del documento, automático y editado", () => {
   const cv = normalizarCV({ nombres: "Alejandro Valentino", apellidos: "Seminario Medina" });
-  assert.equal(nombreArchivo(cv, "pdf"), "CV - Seminario Medina Alejandro Valentino.pdf");
+  assert.equal(nombreArchivo(cv, "pdf"), "CV - SEMINARIO MEDINA ALEJANDRO VALENTINO.pdf");
   assert.equal(nombreArchivo({ ...cv, nombreDocumento: "Mi CV: versión 2" }, "docx"), "Mi CV versión 2.docx");
   assert.equal(nombreArchivo(CV_VACIO, "pdf"), "CV.pdf");
 });
