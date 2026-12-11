@@ -348,37 +348,22 @@ export function EditorEducacion({ cv, set }: Editor) {
 }
 
 export function EditorHabilidades({ cv, set }: Editor) {
+  const cambiar = (id: string, p: Partial<GrupoHabilidades>) =>
+    set("habilidades", cv.habilidades.map((g) => (g.id === id ? { ...g, ...p } : g)));
   return (
-    <>
-      <Lista<GrupoHabilidades>
-        items={cv.habilidades}
-        cambiar={(l) => set("habilidades", l)}
-        nombre="Grupo"
-        titulo={(x) => x.titulo}
-        agregar="Agregar grupo"
-        nuevo={() => ({
-          id: nuevoId(),
-          titulo: cv.habilidades.length ? "Soft Skills" : "Hard Skills",
-          items: [],
-        })}
-        render={(g, s) => (
-          <>
-            <label className={`campo ${e.campo}`}>
-              <span className={e.etiqueta}>Título del grupo</span>
-              <input list="cv-grupos" value={g.titulo} onChange={(ev) => s({ titulo: ev.target.value })} />
+    <div className={e.lista}>
+      {cv.habilidades.map((g) => (
+        <div key={g.id} className={e.elemento}>
+          <div className={e.cabeceraElemento}>
+            <strong>{g.titulo}</strong>
+            <label className={e.incluir}>
+              <input type="checkbox" checked={g.activo} onChange={(ev) => cambiar(g.id, { activo: ev.target.checked })} /> En el CV
             </label>
-            <FilasHabilidades g={g} s={s} />
-          </>
-        )}
-      />
-      <datalist id="cv-grupos">
-        <option value="Hard Skills" />
-        <option value="Soft Skills" />
-        <option value="Habilidades técnicas" />
-        <option value="Habilidades blandas" />
-        <option value="Idiomas" />
-      </datalist>
-    </>
+          </div>
+          {g.activo && <FilasHabilidades g={g} s={(p) => cambiar(g.id, p)} />}
+        </div>
+      ))}
+    </div>
   );
 }
 

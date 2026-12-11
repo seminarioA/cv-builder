@@ -940,3 +940,14 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Interruptor de cada grupo de habilidades. */
+.incluir {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 30px;
+  font-size: var(--t-xs);
+  font-weight: 600;
+  cursor: pointer;
+}

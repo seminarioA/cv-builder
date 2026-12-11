@@ -38,8 +38,8 @@ export function Cargando({ texto = "Cargando…", sobre }: { texto?: string; sob
           }
         }
       }
-      // En reposo angular 0 la hoja va tendida: el dibujo (vertical) se gira 90°.
-      el.style.transform = `translate(${c.x.toFixed(2)}px, ${c.y.toFixed(2)}px) rotate(${(Math.PI / 2 + c.angulo).toFixed(4)}rad)`;
+      // En reposo angular 0 la hoja va tendida: el dibujo (ya inclinado 45°) se gira otros 45°.
+      el.style.transform = `translate(${c.x.toFixed(2)}px, ${c.y.toFixed(2)}px) rotate(${(Math.PI / 4 + c.angulo).toFixed(4)}rad)`;
       id = requestAnimationFrame(cuadro);
     };
     id = requestAnimationFrame(cuadro);

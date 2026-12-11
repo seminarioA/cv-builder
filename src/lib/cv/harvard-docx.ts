@@ -142,7 +142,7 @@ export function documentoHarvard(cv: DatosCV): { documento: string; relaciones: 
     }
   }
 
-  const grupos = cv.habilidades.filter((g) => g.titulo.trim() || g.items.some((i) => textoHabilidad(i)));
+  const grupos = cv.habilidades.filter((g) => g.activo && g.items.some((i) => textoHabilidad(i)));
   if (grupos.length) {
     p(titulo(cv.titulos.habilidades));
     for (const g of grupos) {

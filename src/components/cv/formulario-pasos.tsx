@@ -48,7 +48,7 @@ const PASOS: Paso[] = [
 const ULTIMO = PASOS.length - 1;
 
 const tieneDatos = (cv: DatosCV) =>
-  !!(cv.perfil || cv.correo || cv.educacion.length || cv.experiencia.length || cv.habilidades.length || cv.publicaciones.length);
+  !!(cv.perfil || cv.correo || cv.educacion.length || cv.experiencia.length || cv.habilidades.some((g) => g.items.length) || cv.publicaciones.length);
 
 export function FormularioPasos({
   cuenta,

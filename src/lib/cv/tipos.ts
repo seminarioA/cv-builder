@@ -1,7 +1,7 @@
 // Datos de un CV (el perfil de una persona). Las plantillas solo deciden cómo se ven;
 // todas leen esta misma forma.
 import { MODALIDADES, type Modalidad } from "./lugares.ts";
-import { leerHabilidad, NIVELES, type Habilidad } from "./habilidades.ts";
+import { esBlanda, leerHabilidad, NIVELES, type Habilidad } from "./habilidades.ts";
 import { leerEmpresa } from "./fechas.ts";
 
 export type Educacion = {
@@ -15,7 +15,19 @@ export type Educacion = {
   actual: boolean; // «Presente»
 };
 
-export type GrupoHabilidades = { id: string; titulo: string; items: Habilidad[] };
+// Siempre son dos grupos, de título fijo; «activo» dice si el grupo sale en el CV.
+export type GrupoHabilidades = { id: string; titulo: string; activo: boolean; items: Habilidad[] };
+
+export function dosGrupos(grupos: { titulo: string; activo?: boolean; items: Habilidad[] }[]): GrupoHabilidades[] {
+  return [
+    { id: "tecnicas", titulo: "Habilidades técnicas", blandas: false },
+    { id: "blandas", titulo: "Habilidades blandas", blandas: true },
+  ].map(({ id, titulo, blandas }) => {
+    // Los grupos de antes (con título libre) se reparten entre los dos.
+    const suyos = grupos.filter((g) => esBlanda(g.titulo) === blandas);
+    return { id, titulo, activo: suyos.every((g) => g.activo !== false), items: suyos.flatMap((g) => g.items) };
+  });
+}
 
 export type Experiencia = {
   id: string;
@@ -90,7 +102,7 @@ export const CV_VACIO: DatosCV = {
   telefono: "",
   perfil: "",
   educacion: [],
-  habilidades: [],
+  habilidades: dosGrupos([]),
   experiencia: [],
   publicaciones: [],
   titulos: TITULOS_POR_DEFECTO,
@@ -151,9 +163,9 @@ export function normalizarCV(x: unknown): DatosCV {
       fin: año(e.fin),
       actual: si(e.actual),
     })),
-    habilidades: lista(o.habilidades, (e) => ({
-      id: texto(e.id) || nuevoId(),
+    habilidades: dosGrupos(lista(o.habilidades, (e) => ({
       titulo: texto(e.titulo),
+      activo: si(e.activo, true),
       items: Array.isArray(e.items)
         ? e.items.map((h): Habilidad => {
             if (typeof h === "string") return leerHabilidad(h, nuevoId());
@@ -167,7 +179,7 @@ export function normalizarCV(x: unknown): DatosCV {
             };
           })
         : [],
-    })),
+    }))),
     experiencia: lista(o.experiencia, (e) => ({
       id: texto(e.id) || nuevoId(),
       // Datos de antes de que el RUC tuviera su campo: «Empresa (RUC: …)» se separa.

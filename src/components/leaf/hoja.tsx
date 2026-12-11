@@ -8,11 +8,13 @@ const PIEZAS = [
 
 export function Hoja({ tamano = 24 }: { tamano?: number }) {
   return (
-    <svg width={tamano} height={tamano} viewBox="0 0 100 122" aria-hidden="true" focusable="false" fill="currentColor" stroke="currentColor" strokeWidth={3} strokeLinejoin="round">
+    <svg width={tamano} height={tamano} viewBox="0 11 100 100" aria-hidden="true" focusable="false" fill="currentColor" stroke="currentColor" strokeWidth={3} strokeLinejoin="round">
+      <g transform="rotate(45 50 61)">
       {PIEZAS.map((d) => (
         <path key={d} d={d} />
       ))}
       <path d="M50 102 L50 116" fill="none" strokeWidth={8} strokeLinecap="round" />
+      </g>
     </svg>
   );
 }

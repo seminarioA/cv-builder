@@ -7,7 +7,7 @@ import { leerEmpresa, MESES } from "./fechas.ts";
 export { leerEmpresa };
 import { leerHabilidad } from "./habilidades.ts";
 import { MODALIDADES, type Modalidad } from "./lugares.ts";
-import { CV_VACIO, dividirNombre, nuevaEducacion, nuevaExperiencia, nuevoId, TITULOS_POR_DEFECTO, type DatosCV, type Titulos } from "./tipos.ts";
+import { CV_VACIO, dividirNombre, nuevaEducacion, nuevaExperiencia, dosGrupos, nuevoId, TITULOS_POR_DEFECTO, type DatosCV, type Titulos } from "./tipos.ts";
 
 type P = {
   texto: string;
@@ -134,7 +134,7 @@ export function cvDesdeParrafos(ps: P[]): DatosCV {
       else e.titulo = e.titulo ? `${e.titulo} ${p.texto}` : p.texto;
     } else if (seccion === "habilidades") {
       let g = cv.habilidades.at(-1);
-      if (!p.vineta || !g) cv.habilidades.push((g = { id: nuevoId(), titulo: p.vineta ? "" : p.texto, items: [] }));
+      if (!p.vineta || !g) cv.habilidades.push((g = { id: nuevoId(), titulo: p.vineta ? "" : p.texto, activo: true, items: [] }));
       if (p.vineta) g.items.push(leerHabilidad(p.texto, nuevoId()));
     } else if (seccion === "experiencia") {
       let x = cv.experiencia.at(-1);
@@ -165,5 +165,6 @@ export async function importarDocx(bytes: Uint8Array): Promise<DatosCV> {
     const destino = /Target="([^"]+)"/.exec(m[1])?.[1];
     if (id && destino) rels.set(id, des(destino).replace(/%20$/, "").trim());
   }
-  return cvDesdeParrafos(parrafos(new TextDecoder().decode(doc), rels));
+  const cv = cvDesdeParrafos(parrafos(new TextDecoder().decode(doc), rels));
+  return { ...cv, habilidades: dosGrupos(cv.habilidades) };
 }

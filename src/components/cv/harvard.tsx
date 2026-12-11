@@ -124,7 +124,7 @@ function bloques(cv: DatosCV): Bloque[] {
     }
   }
 
-  const grupos = cv.habilidades.filter((g) => g.titulo.trim() || g.items.some((i) => textoHabilidad(i)));
+  const grupos = cv.habilidades.filter((g) => g.activo && g.items.some((i) => textoHabilidad(i)));
   if (grupos.length) {
     titulo("t-hab", cv.titulos.habilidades);
     for (const g of grupos) {
