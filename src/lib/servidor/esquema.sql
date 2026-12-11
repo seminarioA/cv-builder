@@ -19,7 +19,7 @@ create table if not exists datos_cv (
   plantilla text not null default 'harvard',
   actualizado timestamptz not null default now()
 );
--- Descargas de quien usa Leaf sin cuenta (identificado por una cookie).
+-- Descargas de quien usa Leaf sin cuenta (`token_hash` es la huella de su IP).
 create table if not exists descargas_anonimas (
   token_hash text primary key,
   n integer not null default 0,

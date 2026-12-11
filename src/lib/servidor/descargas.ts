@@ -1,33 +1,34 @@
 import "server-only";
-// Cuota de quien usa Leaf sin cuenta. Se cuenta en la base; la cookie solo dice quién es.
-import { cookies } from "next/headers";
-import { hashToken, nuevoToken } from "./claves";
+// Cuota de quien usa Leaf sin cuenta, contada por dirección IP: borrar las cookies o cambiar de
+// navegador no la reinicia. Quienes comparten una conexión comparten la cuota.
+import { headers } from "next/headers";
+import { hashToken } from "./claves";
 import { consultar, primera } from "./db";
 import { MAXIMO_SIN_CUENTA } from "@/lib/cv/cuota";
 import type { DatosCV } from "@/lib/cv/tipos";
+import { red } from "@/lib/cv/ip";
 
-const COOKIE = "lal_cv_anon";
+// La dirección la pone Caddy en x-forwarded-for (descarta la que mande el navegador). En la base
+// solo queda su huella.
+async function huella(): Promise<string> {
+  const h = await headers();
+  const ip = h.get("x-forwarded-for")?.split(",")[0]?.trim() || h.get("x-real-ip") || "local";
+  return hashToken(`ip:${red(ip)}`);
+}
 
 export async function descargasRestantes(): Promise<number> {
-  const token = (await cookies()).get(COOKIE)?.value;
-  if (!token) return MAXIMO_SIN_CUENTA;
-  const f = await primera<{ n: number }>("select n from descargas_anonimas where token_hash = $1", [hashToken(token)]);
+  const f = await primera<{ n: number }>("select n from descargas_anonimas where token_hash = $1", [await huella()]);
   return Math.max(0, MAXIMO_SIN_CUENTA - (f?.n ?? 0));
 }
 
 /** Gasta una descarga. Devuelve cuántas quedan, o null si ya no había. */
 export async function gastarDescarga(): Promise<number | null> {
-  const jar = await cookies();
-  let token = jar.get(COOKIE)?.value;
-  if (!token) {
-    token = nuevoToken();
-    jar.set(COOKIE, token, { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/leaf", maxAge: 365 * 86400 });
-  }
-  await consultar("insert into descargas_anonimas (token_hash) values ($1) on conflict do nothing", [hashToken(token)]);
+  const quien = await huella();
+  await consultar("insert into descargas_anonimas (token_hash) values ($1) on conflict do nothing", [quien]);
   // El tope va en la misma sentencia: dos pedidos a la vez no pueden pasarlo.
   const f = await primera<{ n: number }>(
     "update descargas_anonimas set n = n + 1, actualizado = now() where token_hash = $1 and n < $2 returning n",
-    [hashToken(token), MAXIMO_SIN_CUENTA],
+    [quien, MAXIMO_SIN_CUENTA],
   );
   return f ? MAXIMO_SIN_CUENTA - f.n : null;
 }
