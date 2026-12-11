@@ -3,7 +3,7 @@
 import { cloneElement, useId, useState, type ReactElement } from "react";
 import { useAlMontar } from "./animacion";
 import { CIUDADES, MODALIDADES, PAISES, type Modalidad } from "@/lib/cv/lugares";
-import { duracion, MESES, partes } from "@/lib/cv/fechas";
+import { duracion, mesActual, MESES, partes } from "@/lib/cv/fechas";
 import { HABILIDADES_BLANDAS, HABILIDADES_TECNICAS, NIVELES, type Habilidad } from "@/lib/cv/habilidades";
 import e from "./constructor-cv.module.css";
 
@@ -125,7 +125,7 @@ export function IntervaloMeses({
     }>,
   ) => void;
 }) {
-  const d = !x.actual ? duracion(x.inicio, x.fin) : "";
+  const d = duracion(x.inicio, x.actual ? mesActual() : x.fin);
   const invertido = !x.actual && x.inicio && x.fin && x.fin < x.inicio;
   return (
     <div className={`campo ${e.campo}`}>
@@ -147,14 +147,10 @@ export function IntervaloMeses({
         <label>
           <input type="checkbox" checked={x.actual} onChange={(ev) => cambiar({ actual: ev.target.checked })} /> Trabajo aquí actualmente
         </label>
-        {!x.actual && (
-          <Aparece>
-            <label>
-              <input type="checkbox" checked={x.mostrarDuracion} onChange={(ev) => cambiar({ mostrarDuracion: ev.target.checked })} />{" "}
-              Mostrar duración{d ? ` (${d})` : ""}
-            </label>
-          </Aparece>
-        )}
+        <label>
+          <input type="checkbox" checked={x.mostrarDuracion} onChange={(ev) => cambiar({ mostrarDuracion: ev.target.checked })} />{" "}
+          Mostrar duración{d ? ` (${d})` : ""}
+        </label>
       </div>
       {invertido && (
         <Aparece>

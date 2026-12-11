@@ -34,10 +34,16 @@ export function duracion(inicio: string, fin: string): string {
   return años && meses ? `${tA} y ${tM}` : años ? tA : tM;
 }
 
-export function fechasExperiencia(x: { inicio: string; fin: string; actual: boolean; mostrarDuracion: boolean }): string {
+// El mes en curso, como «2026-12»: hasta donde llega un trabajo que sigue vigente.
+export const mesActual = (ahora = new Date()) => `${ahora.getFullYear()}-${String(ahora.getMonth() + 1).padStart(2, "0")}`;
+
+export function fechasExperiencia(x: { inicio: string; fin: string; actual: boolean; mostrarDuracion: boolean }, ahora = new Date()): string {
   const ini = mesAño(x.inicio);
   if (!ini) return "";
-  if (x.actual) return `${ini} – Actualidad`;
+  if (x.actual) {
+    const d = x.mostrarDuracion ? duracion(x.inicio, mesActual(ahora)) : "";
+    return `${ini} – Actualidad${d ? ` (${d})` : ""}`;
+  }
   const fin = mesAño(x.fin);
   if (!fin) return ini;
   const d = x.mostrarDuracion ? duracion(x.inicio, x.fin) : "";

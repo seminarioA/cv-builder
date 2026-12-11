@@ -96,7 +96,10 @@ test("cv: fechas y duración como en el CV", () => {
   assert.equal(duracion("2024-01", "2025-03"), "1 año y 3 meses");
   assert.equal(duracion("2023-01", "2024-12"), "2 años");
   assert.equal(fechasExperiencia({ inicio: "2025-03", fin: "2025-08", actual: false, mostrarDuracion: true }), "Marzo 2025 – Agosto 2025 (6 meses)");
-  assert.equal(fechasExperiencia({ inicio: "2026-01", fin: "", actual: true, mostrarDuracion: true }), "Enero 2026 – Actualidad");
+  const ahora = new Date(2026, 11, 11);
+  assert.equal(fechasExperiencia({ inicio: "2026-01", fin: "", actual: true, mostrarDuracion: true }, ahora), "Enero 2026 – Actualidad (1 año)");
+  assert.equal(fechasExperiencia({ inicio: "2026-04", fin: "", actual: true, mostrarDuracion: true }, ahora), "Abril 2026 – Actualidad (9 meses)");
+  assert.equal(fechasExperiencia({ inicio: "2026-04", fin: "", actual: true, mostrarDuracion: false }, ahora), "Abril 2026 – Actualidad");
   assert.equal(fechasEducacion({ inicio: "2022", fin: "", actual: true }), "2022 - Presente");
   assert.deepEqual(leerFechasMes("Agosto 2025 – Enero 2026 (6 meses)"), { inicio: "2025-08", fin: "2026-01", actual: false, mostrarDuracion: true });
   assert.deepEqual(leerUbicacion("Lima, Perú (Hibrido)"), { ciudad: "Lima", pais: "Perú", modalidad: "Híbrido" });
