@@ -1150,7 +1150,7 @@
   font-size: var(--t-s);
 }
 
-/* Pulso de guardado: azul parpadeando lento mientras guarda, verde fijo al terminar. */
+/* Pulso de guardado: azul parpadeando lento mientras guarda, azul fijo al terminar. */
 .pulso {
   align-self: center;
   flex: none;
@@ -1158,12 +1158,11 @@
   height: 10px;
   margin-inline: 6px;
   border-radius: 50%;
-  background: var(--exito);
+  background: var(--azul);
   transition: background-color 0.3s;
 }
 
 .pulso[data-estado="guardando"] {
-  background: var(--azul);
   animation: pulso 1.8s ease-in-out infinite;
 }
 

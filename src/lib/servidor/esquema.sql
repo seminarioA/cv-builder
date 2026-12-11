@@ -19,6 +19,9 @@ create table if not exists datos_cv (
   plantilla text not null default 'harvard',
   actualizado timestamptz not null default now()
 );
+-- Quién cambió por última vez el CV y cuántas veces lo hizo la consola (para la transmisión en vivo).
+alter table datos_cv add column if not exists version integer not null default 0;
+alter table datos_cv add column if not exists origen text not null default '';
 -- Descargas de quien usa Leaf sin cuenta (`token_hash` es la huella de su IP).
 create table if not exists descargas_anonimas (
   token_hash text primary key,

@@ -6,6 +6,7 @@ import { cache } from "react";
 import { cifrarClave, hashToken, nuevoToken, verificarClave } from "./claves";
 import { consultar, primera } from "./db";
 import { anotarCambio } from "./historial";
+import { publicar } from "./vivo";
 import { administrador } from "./plataforma";
 import { CV_VACIO, normalizarCV, type DatosCV } from "@/lib/cv/tipos";
 
@@ -117,10 +118,13 @@ export async function escribirDatos(cuentaId: number, cambios: { datos?: DatosCV
   const datos = cambios.datos ? normalizarCV(cambios.datos) : actual.datos;
   // El paso guardado es el más avanzado al que llegó: volver atrás para corregir no lo pierde.
   const paso = Math.max(actual.paso, cambios.paso ?? 0);
-  await consultar(
-    `insert into datos_cv (cuenta_id, datos, paso, plantilla, actualizado) values ($1, $2, $3, $4, now())
-     on conflict (cuenta_id) do update set datos = excluded.datos, paso = excluded.paso, plantilla = excluded.plantilla, actualizado = now()`,
-    [cuentaId, JSON.stringify(datos), paso, cambios.plantilla ?? actual.plantilla],
+  const fila = await primera<{ version: number }>(
+    `insert into datos_cv (cuenta_id, datos, paso, plantilla, actualizado, origen) values ($1, $2, $3, $4, now(), $5)
+     on conflict (cuenta_id) do update set datos = excluded.datos, paso = excluded.paso, plantilla = excluded.plantilla, actualizado = now(),
+       origen = excluded.origen, version = datos_cv.version + (case when excluded.origen = 'consola' then 1 else 0 end)
+     returning version`,
+    [cuentaId, JSON.stringify(datos), paso, cambios.plantilla ?? actual.plantilla, origen],
   );
+  if (origen === "consola" && fila) publicar(cuentaId, { version: fila.version, datos });
   await anotarCambio(cuentaId, actual.datos, datos, origen);
 }

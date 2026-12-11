@@ -24,6 +24,34 @@ export function useAutoguardado(
   const enServidor = useRef(JSON.stringify(cv));
   const ultimo = useRef<{ datos: DatosCV; paso?: number; plantilla?: string } | null>(null);
   const clave = cuenta ? `leaf-pendiente:${cuenta.correo}` : null;
+  const extraAhora = useRef(extra);
+  extraAhora.current = extra;
+  const recuperar = useRef(cuenta?.recuperar);
+  recuperar.current = cuenta?.recuperar;
+
+  // Lo que cambia la consola llega en vivo: se muestra tal cual y no se vuelve a guardar.
+  useEffect(() => {
+    if (!clave) return;
+    let version: number | null = null;
+    const fuente = new EventSource("/leaf/api/vivo");
+    const aplicar = (d: unknown) => {
+      const n = normalizarCV(d);
+      enServidor.current = JSON.stringify(n);
+      guardado.current = JSON.stringify({ cv: n, ...extraAhora.current });
+      try {
+        localStorage.removeItem(clave);
+      } catch {}
+      recuperar.current?.(n);
+      setEstado("guardado");
+    };
+    fuente.onmessage = (m) => {
+      const x = JSON.parse(m.data) as { hola?: boolean; version: number; datos?: unknown };
+      // Tras un corte, «hola» trae lo que se perdió; la primera vez solo anota la versión.
+      if (x.datos && (!x.hola || (version !== null && x.version !== version))) aplicar(x.datos);
+      version = x.version;
+    };
+    return () => fuente.close();
+  }, [clave]);
 
   // Al abrir: si quedó algo sin guardar y nadie cambió la cuenta desde entonces, se recupera.
   useEffect(() => {
