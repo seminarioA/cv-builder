@@ -105,10 +105,13 @@
   position: absolute;
   left: 18.3pt;
   top: 6.75pt;
-  width: 4.5pt;
-  height: 4.5pt;
+  /* Un borde y no un fondo: el navegador no imprime fondos salvo que se active «Gráficos de fondo». */
+  width: 0;
+  height: 0;
+  border: 2.25pt solid #000;
   border-radius: 50%;
-  background: #000;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
 }
 
 .izquierda {

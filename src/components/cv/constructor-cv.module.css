@@ -1170,6 +1170,25 @@
   background: var(--alerta);
 }
 
+/* Claude conectado por consola: fijo al conectar, parpadea mientras escribe. */
+.claude {
+  display: inline-flex;
+  align-self: center;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin-inline: 4px;
+}
+
+.claude svg {
+  width: 100%;
+  height: 100%;
+}
+
+.claude[data-estado="escribiendo"] {
+  animation: pulso 1.8s ease-in-out infinite;
+}
+
 @keyframes pulso {
   50% {
     opacity: 0.15;

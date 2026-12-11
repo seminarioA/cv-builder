@@ -29,6 +29,10 @@ export async function crearToken(cuentaId: number): Promise<string | null> {
 export const revocarToken = (cuentaId: number, id: number) =>
   consultar("delete from tokens_cv where cuenta_id = $1 and id = $2", [cuentaId, id]);
 
+/** ¿Alguna consola usó un token de la cuenta en los últimos 3 minutos? */
+export const consolaConectada = async (cuentaId: number) =>
+  !!(await primera("select 1 from tokens_cv where cuenta_id = $1 and expira > now() and usado > now() - interval '3 minutes'", [cuentaId]));
+
 /** La cuenta del pedido, según su cabecera «Authorization: Bearer leaf_…». */
 export async function cuentaDeToken(r: Request): Promise<CuentaCV | null> {
   const token = /^Bearer (leaf_[A-Za-z0-9_-]{20,100})$/.exec(r.headers.get("authorization") ?? "")?.[1];

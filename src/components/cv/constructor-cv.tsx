@@ -22,6 +22,7 @@ import { salir } from "@/app/acciones";
 import { pedirDescarga } from "./servidor";
 import { useBorrador } from "./borrador";
 import { useAutoguardado } from "./autoguardado";
+import { ClaudeConsola } from "./claude-consola";
 import { useHistorial } from "./historial";
 import { Compartir } from "./compartir";
 import { Consola } from "./consola";
@@ -160,6 +161,7 @@ export function ConstructorCV({
           </button>
         </div>
         <div className={e.acciones}>
+          {cuenta && <ClaudeConsola />}
           {cuenta && <Pulso estado={estado} />}
           <button type="button" className="boton boton--secundario boton--chico" onClick={historial.deshacer} disabled={!historial.puedeDeshacer} aria-label="Deshacer" title="Deshacer (⌘Z)">
             <Flecha />

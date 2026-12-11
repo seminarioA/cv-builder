@@ -45,10 +45,13 @@ export function useAutoguardado(
       setEstado("guardado");
     };
     fuente.onmessage = (m) => {
-      const x = JSON.parse(m.data) as { hola?: boolean; version: number; datos?: unknown };
+      const x = JSON.parse(m.data) as { hola?: boolean; consola?: boolean; version?: number; datos?: unknown };
+      // Estado de la consola para el indicador del encabezado: conectada, o escribiendo (llegó un cambio).
+      if (typeof x.consola === "boolean") window.dispatchEvent(new CustomEvent("leaf-consola", { detail: x.consola ? "conectada" : "" }));
+      if (x.datos && !x.hola) window.dispatchEvent(new CustomEvent("leaf-consola", { detail: "escribiendo" }));
       // Tras un corte, «hola» trae lo que se perdió; la primera vez solo anota la versión.
       if (x.datos && (!x.hola || (version !== null && x.version !== version))) aplicar(x.datos);
-      version = x.version;
+      if (x.version !== undefined) version = x.version;
     };
     return () => fuente.close();
   }, [clave]);
