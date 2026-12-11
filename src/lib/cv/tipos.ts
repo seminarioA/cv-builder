@@ -81,6 +81,17 @@ export function nombreCompleto(cv: { nombres: string; apellidos: string }): stri
   return [cv.nombres.trim(), cv.apellidos.trim()].filter(Boolean).join(" ");
 }
 
+// El LinkedIn como se escribe en el CV: «linkedin.com/in/usuario». Cadena vacía si no es de LinkedIn.
+export function linkedinCorto(enlace: string): string {
+  const m = /^(?:https?:\/\/)?(?:[a-z]{2,3}\.)?linkedin\.com(\/in\/[^/?#\s]+)/i.exec(enlace.trim());
+  if (!m) return "";
+  let ruta = m[1];
+  try {
+    ruta = decodeURIComponent(ruta);
+  } catch {}
+  return `linkedin.com${ruta}`;
+}
+
 // «Alejandro Valentino Seminario Medina» → nombres «Alejandro Valentino», apellidos
 // «Seminario Medina». En español van dos apellidos al final; con dos palabras, una y una.
 export function dividirNombre(completo: string): { nombres: string; apellidos: string } {

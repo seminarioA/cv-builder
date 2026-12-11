@@ -281,12 +281,12 @@ export function EditorDatos({ cv, set }: Editor) {
         <Campo etiqueta="Apellidos" valor={cv.apellidos} cambiar={(v) => set("apellidos", v)} placeholder="Seminario Medina" />
       </div>
       <Campo
-        etiqueta="Enlace del nombre"
+        etiqueta="LinkedIn"
         tipo="url"
         valor={cv.enlaceNombre}
         cambiar={(v) => set("enlaceNombre", v)}
         placeholder="https://www.linkedin.com/in/…"
-        pista="En el Word, tu nombre abre este enlace (por ejemplo, tu LinkedIn)."
+        pista="Sale abreviado debajo de tu nombre, y tu nombre abre este enlace."
       />
       <div className={e.dosCampos}>
         <Campo etiqueta="Correo" tipo="email" valor={cv.correo} cambiar={(v) => set("correo", v)} />

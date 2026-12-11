@@ -120,7 +120,8 @@ export function cvDesdeParrafos(ps: P[]): DatosCV {
         continue;
       }
       for (const parte of p.texto.split(/\s*[•|·]\s*/)) {
-        if (/@/.test(parte) && !cv.correo) cv.correo = parte.trim();
+        if (/linkedin\.com/i.test(parte)) cv.enlaceNombre ||= `https://www.${parte.trim().replace(/^(https?:\/\/)?(www\.)?/i, "")}`;
+        else if (/@/.test(parte) && !cv.correo) cv.correo = parte.trim();
         else if (/\d{3}/.test(parte) && !cv.telefono) cv.telefono = parte.trim();
       }
     } else if (seccion === "perfil") {

@@ -10,7 +10,7 @@
 //  - Una sola hoja: se mide cada párrafo; los que no caben enteros (como en Word) quedan
 //    fuera y se avisa. Los títulos se quedan con lo que les sigue.
 import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { nombreCompleto, type DatosCV } from "@/lib/cv/tipos";
+import { linkedinCorto, nombreCompleto, type DatosCV } from "@/lib/cv/tipos";
 import { empresaConRuc, fechasEducacion, fechasExperiencia, ubicacion } from "@/lib/cv/fechas";
 import { textoHabilidad } from "@/lib/cv/habilidades";
 import { useAlMontar } from "./animacion";
@@ -90,7 +90,7 @@ function bloques(cv: DatosCV): Bloque[] {
 
   const nombre = nombreCompleto(cv);
   if (nombre || cv.enlaceNombre.trim()) b.push({ clave: "nombre", clase: e.nombre, contenido: nombre });
-  const contacto = [cv.correo.trim(), cv.telefono.trim()].filter(Boolean);
+  const contacto = [cv.correo.trim(), cv.telefono.trim(), linkedinCorto(cv.enlaceNombre)].filter(Boolean);
   if (contacto.length) b.push({ clave: "contacto", clase: e.contacto, contenido: contacto.join(" • ") });
 
   if (cv.perfil.trim()) {

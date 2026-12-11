@@ -3,7 +3,7 @@
 // numeración, fuentes incrustadas, encabezados) se copian tal cual de la base, así que Word
 // lo abre idéntico al original. Si cambias algo aquí, cambia también la vista previa
 // (src/components/cv/harvard.tsx), que reproduce estas mismas medidas.
-import { nombreCompleto, type DatosCV } from "./tipos.ts";
+import { linkedinCorto, nombreCompleto, type DatosCV } from "./tipos.ts";
 import { empresaConRuc, fechasEducacion, fechasExperiencia, ubicacion } from "./fechas.ts";
 import { textoHabilidad } from "./habilidades.ts";
 
@@ -119,6 +119,13 @@ export function documentoHarvard(cv: DatosCV): { documento: string; relaciones: 
     );
   }
   if (cv.telefono.trim()) contacto.push(`<w:r>${rprC}${t(cv.telefono.trim())}</w:r>`);
+  const linkedin = linkedinCorto(cv.enlaceNombre);
+  if (linkedin) {
+    const id = rel.agregar(`https://www.${linkedin}`);
+    contacto.push(
+      `<w:hyperlink r:id="${id}" w:history="1"><w:r><w:rPr><w:rStyle w:val="Hipervnculo"/><w:color w:val="000000"/>${SZ22}<w:u w:val="none"/></w:rPr>${t(linkedin)}</w:r></w:hyperlink>`,
+    );
+  }
   if (contacto.length) {
     p({
       ppr: `${LINEA}${IND0}<w:jc w:val="center"/>${rprC}`,

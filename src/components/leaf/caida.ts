@@ -8,7 +8,11 @@
 //  - el amortiguamiento del giro.
 // Unidades: píxeles, segundos y radianes; la «y» crece hacia abajo.
 
-export type Cuerpo = { x: number; y: number; angulo: number; vx: number; vy: number; giro: number };
+// «curva» es cuánto se flexiona además de su forma propia, y «vcurva», lo rápido que cambia.
+export type Cuerpo = { x: number; y: number; angulo: number; vx: number; vy: number; giro: number; curva: number; vcurva: number };
+
+// La hoja es flexible: un resorte amortiguado que la carga del aire sobre ella va doblando.
+const FLEXION = { frecuencia: 16, amortiguamiento: 0.25, cede: 0.1 }; // rad/s, fracción del crítico, unidades por carga
 
 export const AIRE = {
   gravedad: 250,
@@ -28,5 +32,8 @@ export function paso(c: Cuerpo, dt: number, a = AIRE): Cuerpo {
   const vx = c.vx + (fc * cos - fp * sen) * dt;
   const vy = c.vy + (a.gravedad + fc * sen + fp * cos) * dt;
   const giro = c.giro + (-a.momento * canto * plano - a.frenoGiro * c.giro) * dt;
-  return { x: c.x + vx * dt, y: c.y + vy * dt, angulo: c.angulo + giro * dt, vx, vy, giro };
+  const { frecuencia: w, amortiguamiento: z, cede } = FLEXION;
+  const carga = a.dePlano * plano * Math.abs(plano);
+  const vcurva = c.vcurva + (w * w * (cede * carga - c.curva) - 2 * z * w * c.vcurva) * dt;
+  return { x: c.x + vx * dt, y: c.y + vy * dt, angulo: c.angulo + giro * dt, vx, vy, giro, curva: c.curva + vcurva * dt, vcurva };
 }
