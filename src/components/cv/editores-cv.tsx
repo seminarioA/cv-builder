@@ -356,9 +356,14 @@ export function EditorHabilidades({ cv, set }: Editor) {
         <div key={g.id} className={e.elemento}>
           <div className={e.cabeceraElemento}>
             <strong>{g.titulo}</strong>
-            <label className={e.incluir}>
-              <input type="checkbox" checked={g.activo} onChange={(ev) => cambiar(g.id, { activo: ev.target.checked })} /> En el CV
-            </label>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={g.activo}
+              aria-label={`${g.titulo} en el CV`}
+              className={e.pildora}
+              onClick={() => cambiar(g.id, { activo: !g.activo })}
+            />
           </div>
           {g.activo && <FilasHabilidades g={g} s={(p) => cambiar(g.id, p)} />}
         </div>

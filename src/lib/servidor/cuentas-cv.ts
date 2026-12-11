@@ -5,7 +5,8 @@ import { cookies } from "next/headers";
 import { cache } from "react";
 import { cifrarClave, hashToken, nuevoToken, verificarClave } from "./claves";
 import { consultar, primera } from "./db";
-import { CV_VACIO, normalizarCV, type DatosCV } from "@/lib/cv/tipos";
+import { administrador } from "./plataforma";
+import { CV_VACIO, dividirNombre, normalizarCV, type DatosCV } from "@/lib/cv/tipos";
 
 const COOKIE = "lal_cv";
 const DURACION_DIAS = 30;
@@ -51,8 +52,32 @@ export async function ingresarCuenta(correo: string, clave: string): Promise<boo
   ]);
   // Se verifica igual aunque no exista, para no revelar qué correos existen por el tiempo de respuesta.
   const ok = await verificarClave(clave, c?.clave_hash ?? "scrypt$00$00");
-  if (!c || !ok) return false;
-  await abrirSesion(c.id);
+  if (c && ok) {
+    await abrirSesion(c.id);
+    return true;
+  }
+  return ingresarEquipo(correo.trim().toLowerCase(), clave);
+}
+
+// No es un hash: ninguna contraseña coincide, y la cuenta solo se abre con la de la plataforma.
+const SOLO_PLATAFORMA = "plataforma";
+
+async function ingresarEquipo(correo: string, clave: string): Promise<boolean> {
+  const nombre = await administrador(correo, clave);
+  if (nombre === null) return false;
+  const previa = await primera<{ id: number; clave_hash: string }>("select id, clave_hash from cuentas_cv where correo = $1", [correo]);
+  let id = previa?.id;
+  if (previa && previa.clave_hash !== SOLO_PLATAFORMA) {
+    // El registro de Leaf no confirma el correo: quien la haya creado antes pierde el acceso.
+    await consultar("update cuentas_cv set clave_hash = $2 where id = $1", [previa.id, SOLO_PLATAFORMA]);
+    await consultar("delete from sesiones_cv where cuenta_id = $1", [previa.id]);
+  }
+  if (!id) {
+    const fila = await primera<{ id: number }>("insert into cuentas_cv (correo, nombre, clave_hash) values ($1, $2, $3) returning id", [correo, nombre, SOLO_PLATAFORMA]);
+    id = fila!.id;
+    await consultar("insert into datos_cv (cuenta_id, datos) values ($1, $2)", [id, JSON.stringify({ ...CV_VACIO, ...dividirNombre(nombre), correo })]);
+  }
+  await abrirSesion(id);
   return true;
 }
 

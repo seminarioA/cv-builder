@@ -941,13 +941,38 @@
   }
 }
 
-/* Interruptor de cada grupo de habilidades. */
-.incluir {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 30px;
-  font-size: var(--t-xs);
-  font-weight: 600;
+/* Interruptor tipo píldora de cada grupo de habilidades. */
+.pildora {
+  flex: none;
+  position: relative;
+  width: 44px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid var(--linea-control);
+  border-radius: 999px;
+  background: var(--capa-campo);
   cursor: pointer;
+  transition: background-color 0.18s, border-color 0.18s;
+}
+
+.pildora::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--tenue);
+  transition: transform 0.18s, background-color 0.18s;
+}
+
+.pildora[aria-checked="true"] {
+  background: var(--acento);
+  border-color: var(--acento);
+}
+
+.pildora[aria-checked="true"]::after {
+  background: var(--acento-tinta);
+  transform: translateX(20px);
 }
