@@ -293,9 +293,18 @@ export function VistaHarvard({
 
   useLayoutEffect(() => {
     let vivo = true;
-    document.fonts?.ready.then(() => {
-      if (vivo && medidor.current) setFamilia(getComputedStyle(medidor.current).fontFamily);
-    });
+    // Se pide la fuente de forma explícita antes de medir: `fonts.ready` puede resolverse cuando
+    // todavía no empezó a bajar, y las líneas se cortarían con las medidas de otra letra.
+    const nodo = medidor.current;
+    if (nodo) {
+      const fam = getComputedStyle(nodo).fontFamily;
+      const muestra = "aÁñ•–€łő"; // latín y latín extendido
+      Promise.all([document.fonts.load(`400 16px ${fam}`, muestra), document.fonts.load(`700 16px ${fam}`, muestra)])
+        .catch(() => {})
+        .then(() => {
+          if (vivo) setFamilia(fam);
+        });
+    }
     return () => {
       vivo = false;
     };

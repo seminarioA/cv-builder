@@ -1,6 +1,7 @@
 /* Plantilla «Formato Harvard». Todas las medidas salen del .docx original (1 pt = 20 twips).
-   Tinos tiene las mismas métricas que Times New Roman: si el equipo no tiene Times, el texto
-   corta las líneas en los mismos lugares. */
+   La hoja se ve igual en cualquier equipo, como un PDF: siempre se usa Tinos (mismas métricas que
+   Times New Roman), que viaja con la página. No se pide la fuente del equipo: Android traduce
+   «Times New Roman» a otra serif más ancha y el CV se pasaba de una hoja. */
 .pagina {
   position: relative;
   box-sizing: border-box;
@@ -9,7 +10,10 @@
   padding: 27.95pt 56.7pt 0;
   background: #fff;
   color: #000;
-  font-family: "Times New Roman", var(--fuente-tinos), Tinos, serif;
+  font-family: var(--fuente-tinos), Tinos, serif;
+  /* El navegador del celular no debe agrandar el texto de la hoja por su cuenta. */
+  -webkit-text-size-adjust: none;
+  text-size-adjust: none;
   font-size: 12pt;
   line-height: 1.15;
   font-kerning: none;
