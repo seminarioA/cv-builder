@@ -34,7 +34,8 @@ export function useAlMontar(): boolean {
 }
 
 // Hijos con data-flip="<id>" dentro de `ref` se deslizan desde su posición anterior.
-export function useFlip(ref: RefObject<HTMLElement | null>) {
+// Con `activo` en false solo anota las posiciones.
+export function useFlip(ref: RefObject<HTMLElement | null>, activo = true) {
   const antes = useRef(new Map<string, number>());
   useLayoutEffect(() => {
     const cont = ref.current;
@@ -44,7 +45,7 @@ export function useFlip(ref: RefObject<HTMLElement | null>) {
       const id = n.dataset.flip!;
       ahora.set(id, n.offsetTop);
       const previo = antes.current.get(id);
-      if (previo !== undefined && Math.abs(previo - n.offsetTop) > 1 && !sinMovimiento()) {
+      if (activo && previo !== undefined && Math.abs(previo - n.offsetTop) > 1 && !sinMovimiento()) {
         n.animate([{ transform: `translateY(${previo - n.offsetTop}px)` }, { transform: "none" }], {
           duration: 240,
           easing: "cubic-bezier(0.2, 0.8, 0.2, 1)",

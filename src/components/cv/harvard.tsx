@@ -27,6 +27,15 @@ const COMPRESION_MAX = 0.25;
 
 // Familia tipográfica real de la página, una vez cargadas las fuentes ("" mientras tanto).
 const Fuente = createContext("");
+// false hasta que la hoja está en su forma final. Lo que se monta antes no se anima nunca.
+const Revelada = createContext(false);
+
+function useEntra() {
+  const nuevo = useAlMontar();
+  const revelada = useContext(Revelada);
+  const [animar] = useState(() => nuevo && revelada);
+  return animar;
+}
 
 let lienzo: CanvasRenderingContext2D | null = null;
 function medidorTexto(familia: string) {
@@ -69,7 +78,7 @@ export function cortarLineas(texto: string, ancho: number, medir: (s: string) =>
 
 // Una línea que aparece después de cargar (texto que crece, escrito a mano o desde la consola) entra suave.
 function Linea({ texto, espaciado }: { texto: string; espaciado?: number }) {
-  const animar = useAlMontar();
+  const animar = useEntra();
   return (
     <span className={`${e.linea} ${animar ? e.lineaNueva : ""}`} style={espaciado ? { wordSpacing: `${espaciado}px` } : undefined}>
       {texto}
@@ -79,7 +88,7 @@ function Linea({ texto, espaciado }: { texto: string; espaciado?: number }) {
 
 // Un bloque (título, entrada, viñeta) que aparece después de cargar entra; los demás se deslizan a su lugar.
 function BloqueVista({ clave, clase, children }: { clave: string; clase: string; children: ReactNode }) {
-  const animar = useAlMontar();
+  const animar = useEntra();
   return (
     <div data-flip={clave} className={`${clase} ${animar ? e.bloqueNuevo : ""}`}>
       {children}
@@ -286,7 +295,10 @@ export function VistaHarvard({
   const lista = useMemo(() => bloques(cv), [cv]);
   const medidor = useRef<HTMLDivElement>(null);
   const cuerpoVisible = useRef<HTMLDivElement>(null);
-  useFlip(cuerpoVisible);
+  // La hoja no se muestra hasta estar medida con su fuente: si no, se ve un instante con otros
+  // cortes de línea, bloques montados y hasta el aviso de que no cabe.
+  const [revelada, setRevelada] = useState(false);
+  useFlip(cuerpoVisible, revelada);
   const [hoja, setHoja] = useState<number[]>(lista.map((_, i) => i));
   const [desborde, setDesborde] = useState<Desborde>(null);
   const [familia, setFamilia] = useState("");
@@ -296,7 +308,8 @@ export function VistaHarvard({
     // Se pide la fuente de forma explícita antes de medir: `fonts.ready` puede resolverse cuando
     // todavía no empezó a bajar, y las líneas se cortarían con las medidas de otra letra.
     const nodo = medidor.current;
-    if (nodo) {
+    if (nodo && !document.fonts) setFamilia(getComputedStyle(nodo).fontFamily);
+    else if (nodo) {
       const fam = getComputedStyle(nodo).fontFamily;
       const muestra = "aÁñ•–€łő"; // latín y latín extendido
       Promise.all([document.fonts.load(`400 16px ${fam}`, muestra), document.fonts.load(`700 16px ${fam}`, muestra)])
@@ -311,6 +324,7 @@ export function VistaHarvard({
   }, []);
 
   useLayoutEffect(() => {
+    if (!familia) return;
     const nodos = medidor.current ? [...medidor.current.children] : [];
     if (nodos.length !== lista.length) return;
     const altos = nodos.map((n) => n.getBoundingClientRect().height);
@@ -320,6 +334,7 @@ export function VistaHarvard({
     const alto = fuera.reduce((s, i) => s + altos[i], 0);
     setHoja(primera);
     setDesborde(fuera.length ? { parrafos: fuera.length, lineas: Math.max(1, Math.round(alto / (13.8 * PX))) } : null);
+    setRevelada(true);
   }, [lista, familia]);
 
   useEffect(() => {
@@ -338,7 +353,11 @@ export function VistaHarvard({
         </div>
       </div>
       <Hoja escala={escala} desborda={!!desborde}>
-        <div className={`${e.pagina} cv-pagina`} style={{ transform: escala === 1 ? undefined : `scale(${escala})` }}>
+        <div
+          className={`${e.pagina} cv-pagina`}
+          style={{ transform: escala === 1 ? undefined : `scale(${escala})`, visibility: revelada ? undefined : "hidden" }}
+        >
+          <Revelada.Provider value={revelada}>
           <div ref={cuerpoVisible} className={e.cuerpo}>
             {hoja.map((i, j) =>
               lista[i] ? (
@@ -348,6 +367,7 @@ export function VistaHarvard({
               ) : null,
             )}
           </div>
+          </Revelada.Provider>
         </div>
       </Hoja>
       {desborde && (
